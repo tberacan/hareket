@@ -221,6 +221,23 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 .day.perfect { background: var(--accent); color: var(--accent-ink); }
 .day.frozen { background: var(--frost-soft); color: var(--frost); outline: 2px dashed var(--frost); outline-offset: -3px; }
 .day.today { box-shadow: 0 0 0 2.5px var(--gold); }
+button.day { border: 0; font: inherit; font-weight: 700; font-size: 13px; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
+button.day[disabled] { cursor: default; }
+.day small { font-size: 9.5px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.day.has-w::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.day.sel { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+.legend i.wdot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.daydet { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.daydet .btn { align-self: flex-start; background: var(--surface); }
+.dd-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-transform: capitalize; }
+.dd-head .pchip { text-transform: none; margin: 0; background: var(--surface); }
+.dd-list { display: flex; flex-direction: column; gap: 3px; }
+.dd-list span::before { content: "✓ "; color: var(--accent); font-weight: 800; }
+.dd-list span span::before, .dd-w span::before { content: none; }
+.muted { color: var(--muted); font-weight: 500; }
+.ranges { display: flex; gap: 6px; }
+.rng { border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 12.5px; background: var(--surface-2); color: var(--muted); }
+.rng[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .day.future { opacity: .45; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -347,12 +364,13 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
       </div>
       <div class="grid7" id="calGrid"></div>
       <div class="legend" id="legend"></div>
+      <div id="dayDetail"></div>
     </div>
-    <div class="totals" id="totals"></div>
     <div class="section-head" id="bodyHead"><h2>Kilo ve ölçü</h2><span class="hint" id="bodyHint"></span></div>
     <div class="card" id="bodyCard">
       <div class="totals" id="bodyStats"></div>
       <div id="goalBar"></div>
+      <div class="ranges" id="ranges" role="group" aria-label="Grafik aralığı"></div>
       <div class="chartwrap" id="bodyChart"></div>
       <form id="bodyForm" class="bform" autocomplete="off">
         <div class="field"><label for="bDate">Tarih</label><input id="bDate" type="date" required></div>
@@ -366,6 +384,8 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
       <p class="tipnote">Haftada bir, aynı gün sabah aç karnına tartıl. Kilonun günden güne 1-2 kg oynaması normal; önemli olan haftalar boyunca eğilim. Her haftanın ilk ölçümü <b>+10 XP</b>. Bel ölçüsü, tartı yerinde saysa da yağ kaybını gösterir.</p>
       <div class="blist" id="bodyList"></div>
     </div>
+    <div class="section-head"><h2>Genel durum</h2></div>
+    <div class="totals" id="totals"></div>
   </section>
 
   <!-- RUTİN -->
@@ -626,6 +646,7 @@ const BADGES = [
 const WEIGH_XP = 10;
 const bodyKeys = () => Object.keys(state.body?.entries || {}).sort();
 const fmtKg = v => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtCm = v => Number(v).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 const fmtShort = k => parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
 
 /* ---------- helpers ---------- */
@@ -1006,19 +1027,48 @@ function renderCal(st) {
     else if (qualifies(k)) { cls += ' hit'; label = 'hedef tuttu'; }
     else if (doneOf(k) > 0) { cls += ' partial'; label = 'kısmen'; }
     if (k === TODAY) cls += ' today';
-    g += `<div class="${cls}" title="${d}: ${label}" aria-label="${d}, ${label}">${d}</div>`;
+    if (k === selDay) cls += ' sel';
+    const bw = state.body.entries[k];
+    if (bw) { cls += ' has-w'; label += `, kilo ${fmtKg(bw.w)} kg`; }
+    g += `<button type="button" class="${cls}" data-day="${k}" ${k > TODAY ? 'disabled' : ''} aria-label="${d}, ${label}" aria-pressed="${k === selDay}"><span>${d}</span>${bw ? `<small>${fmtKg(bw.w)}</small>` : ''}</button>`;
   }
   $('#calGrid').innerHTML = g;
   $('#legend').innerHTML = [
     ['var(--accent-soft)', 'Kısmen'], ['color-mix(in srgb, var(--accent) 55%, var(--surface))', `Hedef (%${state.settings.threshold}+)`], ['var(--accent)', 'Kusursuz'], ['var(--frost-soft)', 'İzin'],
-  ].map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
+  ].map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('') + `<span><i class="wdot"></i>Kilo ölçümü (kg)</span>`;
+  renderDayDetail();
   $('#calNext').disabled = calMonth >= TODAY.slice(0, 7);
   $('#totals').innerHTML = [
     ['Şu anki seri', st.cur + ' gün'], ['En uzun seri', st.best + ' gün'], ['Tamamlanan görev', st.totalDone], ['Kusursuz gün', st.perfectDays],
   ].map(([l, v]) => `<div class="stat" style="background:var(--surface);box-shadow:var(--shadow)"><span>${l}</span><b class="num">${v}</b></div>`).join('');
 }
+let selDay = TODAY;
+function doneLabel(id, e) {
+  const t = state.tasks.find(x => x.id === id), p = POOL.find(x => x.id === id);
+  let name = t ? view(t).name : id, amt = '';
+  if (p && typeof e.st === 'number' && p.ladder[e.st]) { name = p.ladder[e.st][0]; if (e.amt != null) amt = fmtN(p.ladder[e.st][2], e.amt); }
+  else if (t && t.custom) { name = t.name; if (e.amt != null) amt = fmtN(progress()[id]?.ladder[0][2] || '{n}', e.amt); }
+  return esc(name) + (amt ? ` <span class="muted">${esc(amt)}</span>` : '') + (e.miss ? ' <span class="muted">(kısmen)</span>' : '');
+}
+function renderDayDetail() {
+  const k = selDay, h = state.history[k], bw = state.body.entries[k];
+  const dateTxt = parseKey(k).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+  let status = 'Kayıt yok';
+  if (h?.frozen) status = 'İzin günü'; else if (isPerfect(k)) status = 'Kusursuz'; else if (qualifies(k)) status = 'Hedef tuttu'; else if (doneOf(k) > 0) status = 'Kısmen';
+  const done = h ? Object.entries(h.done) : [];
+  let wTxt = '';
+  if (bw) {
+    const ks = bodyKeys(), i = ks.indexOf(k), prev = i > 0 ? state.body.entries[ks[i - 1]].w : null, d = prev == null ? null : +(bw.w - prev).toFixed(1);
+    wTxt = `<div class="dd-w"><b class="num">${fmtKg(bw.w)} kg</b>${d != null ? ` <span class="${d < 0 ? 'delta-down' : 'delta-up'} num">${d === 0 ? '0' : (d < 0 ? '−' : '+') + fmtKg(Math.abs(d))} kg</span> <span class="muted">önceki ölçüme göre</span>` : ' <span class="muted">ilk ölçüm</span>'}${Number(bw.waist) > 0 ? `<div class="muted">Bel ${fmtCm(bw.waist)} cm</div>` : ''}</div>`;
+  }
+  $('#dayDetail').innerHTML = `<div class="daydet"><div class="dd-head"><b>${dateTxt}</b><span class="pchip">${status}</span></div>
+    ${done.length ? `<div class="dd-list">${done.map(([id, e]) => `<span>${doneLabel(id, e)}</span>`).join('')}</div>` : `<div class="muted">${k === TODAY ? 'Bugün henüz görev tiklemedin.' : 'Bu gün görev tiklenmemiş.'}</div>`}
+    ${wTxt}
+    <button class="btn ghost" type="button" data-weigh="${k}">${bw ? 'Bu günün ölçümünü düzenle' : 'Bu güne kilo gir'}</button></div>`;
+}
+
 /* ---------- body tracking ---------- */
-let bodyPts = [];
+let bodyPts = [], chartRange = 'all';
 const CW = 340, CH = 176, PL = 36, PR = 14, PT = 16, PB = 26;
 function renderBody() {
   const keys = bodyKeys(), E = state.body.entries, goal = state.body.goal;
@@ -1037,7 +1087,7 @@ function renderBody() {
   const waists = keys.filter(k => Number(E[k].waist) > 0);
   let fourth;
   if (goal) fourth = ['Hedefe kalan', `${fmtKg(Math.abs(last.w - goal))} kg`, `Hedef ${fmtKg(goal)} kg`];
-  else if (waists.length) { const wd = +(E[waists.at(-1)].waist - E[waists[0]].waist).toFixed(1); fourth = ['Bel', `${E[waists.at(-1)].waist} cm`, waists.length > 1 ? signed(wd, 'cm') + ' toplam' : 'İlk bel ölçümü']; }
+  else if (waists.length) { const wd = +(E[waists.at(-1)].waist - E[waists[0]].waist).toFixed(1); fourth = ['Bel', `${fmtCm(E[waists.at(-1)].waist)} cm`, waists.length > 1 ? signed(wd, 'cm') + ' toplam' : 'İlk bel ölçümü']; }
   else fourth = ['Bel', '—', 'Bel ölçüsü de ekleyebilirsin'];
   $('#bodyStats').innerHTML = [
     ['Şimdi', `${fmtKg(last.w)} kg`, fmtShort(keys.at(-1))],
@@ -1051,8 +1101,11 @@ function renderBody() {
       <div class="bar" role="progressbar" aria-label="Hedef kiloya ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}"><i style="width:${p * 100}%;background:var(--ok)"></i></div></div>`;
   } else $('#goalBar').innerHTML = '';
 
-  if (keys.length < 2) $('#bodyChart').innerHTML = `<div class="chart-empty">Grafik ikinci ölçümden sonra çizilir. Gelecek hafta tekrar tartıl.</div>`;
+  const ck = chartRange === 'all' ? keys : keys.filter(k => k >= addDays(TODAY, chartRange === '1m' ? -30 : -90));
+  $('#ranges').innerHTML = keys.length < 2 ? '' : [['1m', '1 ay'], ['3m', '3 ay'], ['all', 'Tümü']].map(([v, l]) => `<button type="button" class="rng" data-range="${v}" aria-pressed="${chartRange === v}">${l}</button>`).join('');
+  if (ck.length < 2) $('#bodyChart').innerHTML = `<div class="chart-empty">${keys.length < 2 ? 'Grafik ikinci ölçümden sonra çizilir. Gelecek hafta tekrar tartıl.' : 'Bu aralıkta en az iki ölçüm yok. Daha uzun bir aralık seç.'}</div>`;
   else {
+    const keys = ck, first = E[ck[0]], last = E[ck[ck.length - 1]];
     const ts = keys.map(k => parseKey(k).getTime()), t0 = ts[0], span = Math.max(1, ts.at(-1) - t0);
     const vals = keys.map(k => E[k].w).concat(goal ? [goal] : []);
     let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -1087,7 +1140,7 @@ function renderBody() {
     const i = keys.indexOf(k), prev = i > 0 ? E[keys[i - 1]].w : null, e = E[k];
     const d = prev == null ? null : +(e.w - prev).toFixed(1);
     const delKey = 'b:' + k;
-    return `<div class="brow"><div><b>${fmtKg(e.w)} kg</b>${Number(e.waist) > 0 ? ` · bel ${e.waist} cm` : ''}<div class="d">${parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+    return `<div class="brow"><div><b>${fmtKg(e.w)} kg</b>${Number(e.waist) > 0 ? ` · bel ${fmtCm(e.waist)} cm` : ''}<div class="d">${parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
       <span class="${d != null && d < 0 ? 'delta-down' : 'delta-up'} num">${d == null ? 'ilk' : signed(d, 'kg')}</span>
       <button class="del ${armedDel === delKey ? 'armed' : ''}" data-bdel="${k}">${armedDel === delKey ? 'Emin misin?' : 'Sil'}</button></div>`;
   }).join('');
@@ -1098,7 +1151,7 @@ function chartHover(e) {
   let p = bodyPts[0]; for (const q of bodyPts) if (Math.abs(q.x - vx) < Math.abs(p.x - vx)) p = q;
   const cross = svg.querySelector('#cross'); cross.setAttribute('x1', p.x); cross.setAttribute('x2', p.x); cross.setAttribute('visibility', 'visible');
   tip.hidden = false;
-  tip.innerHTML = `${fmtKg(p.w)} kg <span>· ${fmtShort(p.k)}${Number(p.waist) > 0 ? ` · bel ${p.waist} cm` : ''}</span>`;
+  tip.innerHTML = `${fmtKg(p.w)} kg <span>· ${fmtShort(p.k)}${Number(p.waist) > 0 ? ` · bel ${fmtCm(p.waist)} cm` : ''}</span>`;
   const px = p.x / CW * r.width, half = tip.offsetWidth / 2;
   tip.style.left = Math.max(half, Math.min(r.width - half, px)) + 'px';
   tip.style.top = Math.max(0, p.y / CH * r.height - 40) + 'px';
@@ -1230,6 +1283,14 @@ document.addEventListener('click', e => {
   const tb = e.target.closest('.nav button'); if (tb) { showTab(tb.dataset.tab); return; }
   const go = e.target.closest('[data-go]');
   if (go) { showTab(go.dataset.go); if (go.dataset.scroll) { $('#' + go.dataset.scroll).scrollIntoView({ block: 'start' }); $('#bW').focus({ preventScroll: true }); } return; }
+  const dy = e.target.closest('[data-day]'); if (dy) { selDay = dy.dataset.day; renderCal(stats()); return; }
+  const wg = e.target.closest('[data-weigh]');
+  if (wg) {
+    const k = wg.dataset.weigh, bw = state.body.entries[k];
+    $('#bDate').value = k; $('#bW').value = bw ? bw.w : ''; $('#bWaist').value = bw && bw.waist ? bw.waist : '';
+    $('#bodyHead').scrollIntoView({ block: 'start', behavior: 'smooth' }); $('#bW').focus({ preventScroll: true }); return;
+  }
+  const rg = e.target.closest('[data-range]'); if (rg) { chartRange = rg.dataset.range; renderBody(); return; }
   if (e.target.closest('#bodyNo')) { state.bodyNudgeOff = weekStart(TODAY); save(); renderAll(); return; }
   const bdel = e.target.closest('[data-bdel]');
   if (bdel) {
