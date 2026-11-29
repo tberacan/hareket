@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hareket</title>
+<meta name="description" content="Günlük spor görevlerini tikle; seri, XP, rozetler ve seninle güçlenen bir kahraman.">
+<meta name="theme-color" content="#EDF0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1320" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hareket">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-column phone app, max 480px, sticky bottom tab bar; hero + progress summary on top, tick list below. */
+:root {
+  --bg: #EDF0F5;
+  --surface: #FFFFFF;
+  --surface-2: #E3E8F0;
+  --stage: #DCE4F2;
+  --ink: #172033;
+  --muted: #5B6680;
+  --line: #D3DAE6;
+  --accent: #2E55E6;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D9E1FC;
+  --gold: #C9850F;
+  --gold-soft: #F7E6C4;
+  --ember: #E5533D;
+  --ok: #24935F;
+  --frost: #3B93B8;
+  --frost-soft: #D6ECF5;
+  --shadow: 0 1px 2px rgba(23,32,51,.06), 0 6px 18px rgba(23,32,51,.06);
+  --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 18px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1320; --surface: #171E2E; --surface-2: #202940; --stage: #222C44;
+  --ink: #E9EDF6; --muted: #93A0BC; --line: #2A3450;
+  --accent: #7891FF; --accent-ink: #0E1320; --accent-soft: #26305A;
+  --gold: #F2B648; --gold-soft: #3A2F17; --ember: #FF7158; --ok: #4CC48C;
+  --frost: #6CC2E4; --frost-soft: #1C3644;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0E1320; --surface: #171E2E; --surface-2: #202940; --stage: #222C44;
+  --ink: #E9EDF6; --muted: #93A0BC; --line: #2A3450;
+  --accent: #7891FF; --accent-ink: #0E1320; --accent-soft: #26305A;
+  --gold: #F2B648; --gold-soft: #3A2F17; --ember: #FF7158; --ok: #4CC48C;
+  --frost: #6CC2E4; --frost-soft: #1C3644;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.app { max-width: 480px; margin: 0 auto; padding-block: 18px 110px; display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.view[hidden] { display: none !important; }
+.view { display: flex; flex-direction: column; gap: 16px; }
+
+/* top bar */
+.topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 26px; letter-spacing: -.03em; }
+.brand i { font-style: normal; color: var(--accent); }
+.date { color: var(--muted); font-weight: 500; text-transform: capitalize; }
+
+/* summary */
+.summary { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; display: grid; grid-template-columns: 116px 1fr; gap: 14px; align-items: center; }
+.mini-hero { background: var(--stage); border-radius: 14px; aspect-ratio: 1 / 1.08; display: grid; place-items: center; overflow: hidden; max-width: 100%; }
+.mini-hero svg { width: 100%; height: 100%; }
+.sum-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ringrow { display: flex; align-items: center; gap: 12px; }
+.ring { width: 74px; height: 74px; flex: none; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .lbl { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 19px; }
+.ring-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ring-meta b { font-size: 15px; }
+.ring-meta span { color: var(--muted); font-size: 13px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 8px; border-radius: 999px; background: var(--surface-2); font-weight: 700; font-size: 13.5px; }
+.chip svg { width: 16px; height: 16px; }
+.chip.streak { color: var(--ember); }
+.chip.level { color: var(--accent); }
+.xpbar { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.xpbar-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 70%, #fff)); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+
+.quote { padding: 2px 4px; display: flex; gap: 10px; align-items: flex-start; }
+.quote svg { flex: none; width: 22px; height: 22px; color: var(--accent); margin-top: 1px; }
+.quote p { margin: 0; font-weight: 600; font-size: 15.5px; line-height: 1.4; }
+
+.banner { border-radius: 14px; padding: 12px 14px; background: var(--frost-soft); display: flex; flex-direction: column; gap: 8px; }
+.banner p { margin: 0; font-size: 14px; }
+.banner .btn { align-self: flex-start; }
+
+/* tasks */
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.section-head h2 { font-size: 19px; }
+.section-head .hint { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.tasks { display: flex; flex-direction: column; gap: 8px; }
+.task { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: var(--surface); border-radius: 16px; padding: 13px 14px; box-shadow: var(--shadow); transition: transform .12s ease, background .2s; }
+.task:active { transform: scale(.985); }
+.check { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2.5px solid var(--line); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.check svg { width: 16px; height: 16px; opacity: 0; transform: scale(.4); transition: all .25s cubic-bezier(.3,1.6,.5,1); color: var(--accent-ink); }
+.task[aria-pressed="true"] .check { background: var(--accent); border-color: var(--accent); }
+.task[aria-pressed="true"] .check svg { opacity: 1; transform: scale(1); }
+.task[aria-pressed="true"] .t-name { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); color: var(--muted); }
+.t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.t-name { font-weight: 700; font-size: 15.5px; }
+.t-target { color: var(--muted); font-size: 13px; }
+.task-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+.task-wrap .task { box-shadow: none; background: transparent; }
+.task-sub { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 14px 11px 56px; font-size: 12.5px; color: var(--muted); margin-top: -4px; }
+.task-sub b { color: var(--ink); }
+.linkbtn { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 12.5px; padding: 4px 0; white-space: nowrap; flex: none; }
+.task-wrap.missed .check { background: var(--gold); border-color: var(--gold); }
+.pchip { margin-left: 7px; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+.pchip.up { background: var(--accent-soft); }
+.pchip.promo { background: var(--gold-soft); }
+.t-tip { color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 3px; }
+.task[aria-pressed="true"] .t-tip { display: none; }
+.diff-opts { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
+.diff-opt { border: 2px solid var(--line); background: var(--bg); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.diff-opt b { font-family: var(--f-display); font-size: 17px; }
+.diff-opt span { color: var(--muted); font-size: 13.5px; }
+.diff-opt:hover { border-color: var(--accent); }
+.chartwrap { position: relative; }
+.chartwrap svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.chart-empty { background: var(--surface-2); border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); font-size: 13.5px; }
+.ctip { position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: var(--bg); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.ctip span { font-weight: 500; opacity: .8; }
+.tipnote { margin: 0; font-size: 13px; color: var(--muted); }
+.bform { display: flex; flex-direction: column; gap: 10px; }
+.blist { display: flex; flex-direction: column; }
+.brow { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums; }
+.brow .d { color: var(--muted); font-size: 12.5px; }
+.delta-down { color: var(--ok); font-weight: 700; }
+.delta-up { color: var(--muted); font-weight: 700; }
+.stat .sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+.paste summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--accent); }
+.paste[open] { display: flex; flex-direction: column; gap: 8px; }
+.paste textarea, #exportText { border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: vertical; color: var(--ink); }
+.confirm { background: var(--gold-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.confirm ul { margin: 0; padding-left: 18px; }
+.safety { font-size: 12.5px; color: var(--muted); text-align: left; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.xp { font-weight: 800; font-size: 13px; color: var(--gold); background: var(--gold-soft); padding: 4px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.cat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.cat-guc { background: var(--ember); } .cat-kardiyo { background: var(--accent); } .cat-esneklik { background: var(--ok); }
+.float-xp { position: absolute; right: 18px; top: 6px; font-weight: 800; color: var(--gold); pointer-events: none; animation: floatup .9s ease-out forwards; font-family: var(--f-display); }
+@keyframes floatup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-34px); } }
+.empty { background: var(--surface); border-radius: 16px; padding: 18px; color: var(--muted); text-align: center; }
+
+.btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.frost { background: var(--frost); color: #fff; }
+.btn.ghost { background: transparent; border: 1.5px solid var(--line); }
+.btn.danger { background: var(--ember); color: #fff; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.freeze { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+.freeze svg { width: 26px; height: 26px; color: var(--frost); flex: none; }
+.freeze .txt { flex: 1; min-width: 0; font-size: 13.5px; }
+.freeze .txt b { display: block; font-size: 14.5px; }
+.freeze .txt span { color: var(--muted); }
+.frozen-note { background: var(--frost-soft); border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--ink); }
+
+/* hero view */
+.hero-card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.stage { background: var(--stage); display: grid; place-items: center; padding: 18px 0 4px; position: relative; }
+.stage svg.hero { width: 220px; max-width: 70%; height: auto; }
+.hero-info { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.name-row { display: flex; gap: 8px; align-items: center; }
+.name-row input { flex: 1; min-width: 0; font-family: var(--f-display); font-weight: 800; font-size: 24px; border: 0; background: transparent; padding: 2px 0; border-bottom: 2px dashed var(--line); border-radius: 0; }
+.rank { color: var(--muted); font-weight: 600; }
+.rank b { color: var(--accent); }
+.statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.stat span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stat b { font-family: var(--f-display); font-size: 22px; }
+.unlock { font-size: 13.5px; color: var(--muted); background: var(--gold-soft); color: var(--ink); border-radius: 12px; padding: 10px 12px; }
+.badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; background: var(--surface); border-radius: 14px; padding: 10px 4px; box-shadow: var(--shadow); border: 0; }
+.badge svg { width: 52px; height: 52px; }
+.badge b { font-size: 11.5px; line-height: 1.2; }
+.badge.locked { opacity: .55; }
+.badge.locked svg { filter: grayscale(1); }
+.badge-detail { background: var(--surface); border-radius: 14px; padding: 12px 14px; font-size: 14px; box-shadow: var(--shadow); }
+
+/* calendar */
+.cal { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head h2 { font-size: 18px; text-transform: capitalize; }
+.icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--surface-2); display: grid; place-items: center; }
+.icon-btn svg { width: 18px; height: 18px; }
+.grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.wd { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; padding-bottom: 2px; }
+.day { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--surface-2); color: var(--muted); position: relative; font-variant-numeric: tabular-nums; }
+.day.blank { background: transparent; }
+.day.partial { background: var(--accent-soft); color: var(--ink); }
+.day.hit { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); color: var(--ink); }
+.day.perfect { background: var(--accent); color: var(--accent-ink); }
+.day.frozen { background: var(--frost-soft); color: var(--frost); outline: 2px dashed var(--frost); outline-offset: -3px; }
+.day.today { box-shadow: 0 0 0 2.5px var(--gold); }
+.day.future { opacity: .45; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+.totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* routine */
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group h3 { font-size: 15px; display: flex; align-items: center; }
+.rrow { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
+.rrow .t-main { flex: 1; }
+.switch { position: relative; width: 46px; height: 28px; flex: none; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch .tr { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: background .2s; }
+.switch .tr::after { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch input:checked + .tr { background: var(--accent); }
+.switch input:checked + .tr::after { transform: translateX(18px); }
+.switch input:focus-visible + .tr { outline: 3px solid var(--accent); outline-offset: 2px; }
+.del { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; padding: 6px 8px; border-radius: 8px; }
+.del.armed { background: var(--ember); color: #fff; }
+.card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.field input, .field select { border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.setting > div { min-width: 0; }
+.setting b { display: block; font-size: 14.5px; }
+.setting span { font-size: 13px; color: var(--muted); }
+.setting select { border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+.sync { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.sync.ok i { background: var(--ok); }
+.sync.warn i { background: var(--gold); }
+
+/* nav */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.nav-in { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.nav button { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: 11.5px; font-weight: 700; color: var(--muted); border-radius: 12px; }
+.nav button svg { width: 24px; height: 24px; }
+.nav button[aria-current="page"] { color: var(--accent); }
+
+/* overlays */
+.toasts { position: fixed; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
+.toast { background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: var(--shadow); animation: toastin .35s cubic-bezier(.2,1.4,.4,1); max-width: 440px; text-align: center; }
+@keyframes toastin { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.modal { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--ink) 55%, transparent); display: grid; place-items: center; padding: 24px; overflow-y: auto; }
+.modal-card { background: var(--surface); border-radius: 22px; padding: 22px; width: min(360px, 100%); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; animation: pop .45s cubic-bezier(.2,1.5,.4,1); }
+.modal-card .stage-sm { background: var(--stage); border-radius: 16px; width: 160px; height: 172px; display: grid; place-items: center; }
+.modal-card .stage-sm svg { width: 100%; height: 100%; }
+.modal-card h2 { font-size: 28px; }
+.modal-card p { margin: 0; color: var(--muted); }
+@keyframes pop { from { opacity: 0; transform: scale(.8); } }
+#confetti { position: fixed; inset: 0; z-index: 50; pointer-events: none; width: 100%; height: 100%; }
+
+.bounce { animation: bounce .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bounce { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-10px) scale(1.06, .96); } 100% { transform: translateY(0) scale(1); } }
+.hero .breath { animation: breath 3.2s ease-in-out infinite; transform-origin: 100px 210px; }
+@keyframes breath { 50% { transform: scaleY(1.015) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">Hare<i>ket</i></div>
+    <div class="date" id="dateLabel"></div>
+  </header>
+
+  <!-- BUGÜN -->
+  <section class="view" id="view-today" aria-label="Bugün">
+    <div class="summary">
+      <div class="mini-hero" id="miniHero"></div>
+      <div class="sum-right">
+        <div class="ringrow">
+          <div class="ring" id="ring"></div>
+          <div class="ring-meta" id="ringMeta"></div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="xpbar" id="xpbar"></div>
+    </div>
+    <div class="quote">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18h5l2-6V5H4v7h3zm9 0h5l2-6V5h-7v7h3z"/></svg>
+      <p id="quote"></p>
+    </div>
+    <div id="rescue"></div>
+    <div class="section-head">
+      <h2>Bugünün görevleri</h2>
+      <span class="hint" id="taskHint"></span>
+    </div>
+    <div class="tasks" id="tasks"></div>
+    <div id="freezeBox"></div>
+  </section>
+
+  <!-- KAHRAMAN -->
+  <section class="view" id="view-hero" aria-label="Kahraman" hidden>
+    <div class="hero-card">
+      <div class="stage" id="bigHero"></div>
+      <div class="hero-info">
+        <div class="name-row">
+          <input id="heroName" maxlength="24" aria-label="Kahramanın adı" autocomplete="off">
+        </div>
+        <div class="rank" id="rankLine"></div>
+        <div class="xpbar" id="xpbar2"></div>
+        <div class="statgrid" id="statgrid"></div>
+        <div class="unlock" id="unlock"></div>
+      </div>
+    </div>
+    <div class="section-head"><h2>Rozetler</h2><span class="hint" id="badgeCount"></span></div>
+    <div class="badges" id="badges"></div>
+    <div class="badge-detail" id="badgeDetail">Bir rozete dokun, nasıl kazanıldığını gör.</div>
+  </section>
+
+  <!-- TAKVİM -->
+  <section class="view" id="view-cal" aria-label="Takvim" hidden>
+    <div class="cal">
+      <div class="cal-head">
+        <button class="icon-btn" id="calPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 id="calTitle"></h2>
+        <button class="icon-btn" id="calNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="grid7" id="calGrid"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="totals" id="totals"></div>
+    <div class="section-head" id="bodyHead"><h2>Kilo ve ölçü</h2><span class="hint" id="bodyHint"></span></div>
+    <div class="card" id="bodyCard">
+      <div class="totals" id="bodyStats"></div>
+      <div id="goalBar"></div>
+      <div class="chartwrap" id="bodyChart"></div>
+      <form id="bodyForm" class="bform" autocomplete="off">
+        <div class="field"><label for="bDate">Tarih</label><input id="bDate" type="date" required></div>
+        <div class="row2">
+          <div class="field"><label for="bW">Kilo (kg)</label><input id="bW" type="number" inputmode="decimal" step="0.1" min="30" max="300" required placeholder="Örn. 92,4"></div>
+          <div class="field"><label for="bWaist">Bel (cm, isteğe bağlı)</label><input id="bWaist" type="number" inputmode="decimal" step="0.5" min="40" max="250" placeholder="Örn. 104"></div>
+        </div>
+        <button class="btn primary" type="submit">Ölçümü kaydet</button>
+      </form>
+      <div class="field"><label for="goalW">Hedef kilo (isteğe bağlı)</label><input id="goalW" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="Örn. 85"></div>
+      <p class="tipnote">Haftada bir, aynı gün sabah aç karnına tartıl. Kilonun günden güne 1-2 kg oynaması normal; önemli olan haftalar boyunca eğilim. Her haftanın ilk ölçümü <b>+10 XP</b>. Bel ölçüsü, tartı yerinde saysa da yağ kaybını gösterir.</p>
+      <div class="blist" id="bodyList"></div>
+    </div>
+  </section>
+
+  <!-- RUTİN -->
+  <section class="view" id="view-routine" aria-label="Rutin" hidden>
+    <div class="section-head"><h2>Rutinim</h2><span class="hint" id="routineCount"></span></div>
+    <div id="routineList" style="display:flex;flex-direction:column;gap:14px"></div>
+    <form class="card" id="addForm" autocomplete="off">
+      <h3>Kendi görevini ekle</h3>
+      <div class="field"><label for="newName">Görev</label><input id="newName" required maxlength="32" placeholder="Örn. Barfiks"></div>
+      <div class="row2">
+        <div class="field"><label for="newTarget">Hedef</label><input id="newTarget" maxlength="24" placeholder="Örn. 5 tekrar"></div>
+        <div class="field"><label for="newXp">Ödül</label>
+          <select id="newXp"><option value="10">10 XP · kolay</option><option value="15" selected>15 XP · orta</option><option value="20">20 XP</option><option value="25">25 XP · zor</option><option value="30">30 XP · çok zor</option></select></div>
+      </div>
+      <div class="field"><label for="newCat">Tür</label>
+        <select id="newCat"><option value="guc">Güç</option><option value="kardiyo">Kardiyo</option><option value="esneklik">Esneklik</option></select></div>
+      <button class="btn primary" type="submit">Rutine ekle</button>
+    </form>
+    <div class="card">
+      <h3>Ayarlar</h3>
+      <div class="setting">
+        <div><b>Zorluk seviyesi</b><span id="diffDesc"></span></div>
+        <select id="diffSel" aria-label="Zorluk seviyesi"><option value="1">Başlangıç</option><option value="2">Orta</option><option value="3">İleri</option></select>
+      </div>
+      <div class="setting">
+        <div><b>Seri hedefi</b><span>Seri için günde görevlerin en az bu kadarı</span></div>
+        <select id="threshold" aria-label="Seri hedefi"><option value="50">%50</option><option value="70">%70</option><option value="85">%85</option><option value="100">%100</option></select>
+      </div>
+      <div class="setting">
+        <div><b>Ses ve titreşim</b><span>Tik, seviye ve rozet efektleri</span></div>
+        <label class="switch"><input type="checkbox" id="soundToggle" aria-label="Ses ve titreşim"><span class="tr"></span></label>
+      </div>
+      <div class="sync" id="syncNote"><i></i><span>Bu cihazda kaydediliyor</span></div>
+    </div>
+    <div class="card" id="backupCard">
+      <h3>Yedekle ve yükle</h3>
+      <p class="tipnote">Bütün ilerlemen (rutin, geçmiş, basamaklar, kilo ölçümleri, rozetler) tek bir dosyaya kaydedilir. Telefon değiştirirsen ya da uygulamayı başka bir adreste açarsan bu dosyayı yükleyip kaldığın yerden devam edersin. <span id="lastExport"></span></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="exportBtn" type="button">Yedeği indir</button>
+        <button class="btn ghost" id="copyBtn" type="button">Metin olarak kopyala</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="btn ghost" for="importFile" style="cursor:pointer">Yedek dosyası yükle</label>
+        <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+      </div>
+      <details class="paste">
+        <summary>Yedeği metin olarak yapıştır</summary>
+        <div class="field"><label for="importText">Yedek metni</label><textarea id="importText" rows="4" placeholder='{"app":"hareket", ...}'></textarea></div>
+        <button class="btn ghost" id="importTextBtn" type="button">Metinden yükle</button>
+      </details>
+      <div id="importBox"></div>
+      <button class="btn ghost" id="resetBtn" type="button">Tüm ilerlemeyi sıfırla</button>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" aria-label="Bölümler">
+  <div class="nav-in">
+    <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg>Bugün</button>
+    <button data-tab="hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v8M8.5 11.5h7"/></svg>Kahraman</button>
+    <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Gelişim</button>
+    <button data-tab="routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>Rutin</button>
+  </div>
+</nav>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+(() => {
+'use strict';
+document.documentElement.lang = 'tr';
+/* ---------- data ---------- */
+/* Progression ladders (5x5 style). Each task is a ladder of exercise stages:
+   [name, base, target template, step per successful session, cap, tip].
+   A fully completed session raises the target by one step; at the cap you are promoted
+   to the next stage at its base. A session marked "couldn't finish" (or skipped on a day
+   you trained) keeps the target; three in a row deload it by about 10%.
+   `start` is the [stage, value] each difficulty level begins at. */
+const POOL = [
+  { id: 'sinav', cat: 'guc', xp: 15, start: [[0, 8], [2, 8], [3, 10]], ladder: [
+    ['Duvar şınavı', 8, '{n} tekrar', 1, 20, 'Eller omuz hizasında duvarda, vücut düz bir çizgi.'],
+    ['Eğimli şınav', 8, '{n} tekrar', 1, 20, 'Ellerini sağlam bir masaya ya da tezgâha koy.'],
+    ['Diz üstü şınav', 6, '{n} tekrar', 1, 20, 'Dizlerden başa düz çizgi, kalça düşmesin.'],
+    ['Şınav', 5, '{n} tekrar', 1, 30, 'Göğüs yere yaklaşsın, dirsekler 45 derece.'],
+    ['Ayaklar yüksekte şınav', 8, '{n} tekrar', 1, 25, 'Ayaklar sandalyede, karın sıkı.']] },
+  { id: 'squat', cat: 'guc', xp: 15, start: [[0, 8], [1, 15], [2, 12]], ladder: [
+    ['Sandalye squat', 8, '{n} tekrar', 1, 20, 'Sandalyeye hafifçe otur, topuklardan itip kalk.'],
+    ['Squat', 10, '{n} tekrar', 1, 30, 'Dizler ayak uçlarıyla aynı yöne baksın.'],
+    ['Duraklamalı squat', 10, '{n} tekrar', 1, 25, 'En altta 2 saniye bekle, sonra kalk.'],
+    ['Zıplamalı squat', 10, '{n} tekrar', 1, 25, 'Yumuşak in, dizleri kilitleme.']] },
+  { id: 'plank', cat: 'guc', xp: 15, start: [[0, 15], [1, 30], [1, 60]], ladder: [
+    ['Diz üstü plank', 15, '{n} saniye', 5, 45, 'Dirsekler omuz altında, karın sıkı.'],
+    ['Plank', 20, '{n} saniye', 5, 90, 'Bel çukurlaşmasın, nefesi tutma.'],
+    ['Kol-bacak kaldırmalı plank', 20, '{n} saniye', 5, 60, 'Bir kolu ya da bacağı sırayla kaldır.']] },
+  { id: 'mekik', cat: 'guc', xp: 10, start: [[0, 8], [1, 15], [2, 20]], ladder: [
+    ['Yarım mekik', 8, '{n} tekrar', 1, 20, 'Sadece omuzlar kalksın, bel yerde kalsın.'],
+    ['Mekik', 10, '{n} tekrar', 1, 30, 'Boynu ellerinle çekme.'],
+    ['Bisiklet mekik', 16, '{n} tekrar', 2, 40, 'Dirsek karşı dize, yavaş ve kontrollü.']] },
+  { id: 'lunge', cat: 'guc', xp: 15, start: [[0, 5], [1, 8], [2, 12]], ladder: [
+    ['Destekli geri lunge', 5, 'her bacak {n}', 1, 12, 'Sandalyeye ya da duvara tutun, geriye adım at.'],
+    ['Geri lunge', 6, 'her bacak {n}', 1, 15, 'Ön diz bileğin üstünde kalsın.'],
+    ['Yürüyen lunge', 8, 'her bacak {n}', 1, 20, 'Gövde dik, adımlar uzun.'],
+    ['Bulgar split squat', 6, 'her bacak {n}', 1, 15, 'Arka ayak sandalyede, ön bacakla in.']] },
+  { id: 'burpee', cat: 'guc', xp: 25, start: [[0, 4], [2, 8], [3, 10]], ladder: [
+    ['Eğimli burpee', 4, '{n} tekrar', 1, 10, 'Ellerini sandalyeye koy, ayakları tek tek geri at. Zıplama yok.'],
+    ['Zıplamasız burpee', 5, '{n} tekrar', 1, 12, 'Eller yerde, ayakları tek tek geri at ve getir.'],
+    ['Burpee', 6, '{n} tekrar', 1, 20, 'Zıplama yerine kalkıp kolları kaldırmak da olur.'],
+    ['Şınavlı burpee', 8, '{n} tekrar', 1, 25, 'Göğüs yere, sonra patlayıcı sıçrama.']] },
+  { id: 'kopru', cat: 'guc', xp: 10, start: [[0, 10], [1, 12], [2, 10]], ladder: [
+    ['Kalça köprüsü', 10, '{n} tekrar', 1, 25, 'Sırt üstü yat, kalçanı sıkarak kaldır.'],
+    ['Duraklamalı köprü', 10, '{n} tekrar', 1, 20, 'Tepede 3 saniye bekle.'],
+    ['Tek bacak köprü', 6, 'her bacak {n}', 1, 15, 'Kalça yana düşmesin.']] },
+  { id: 'duvar', cat: 'guc', xp: 15, start: [[0, 15], [0, 30], [1, 45]], ladder: [
+    ['Duvar oturuşu', 15, '3 × {n} saniye', 5, 60, 'Dizleri rahat bir açıda bük, sırt duvarda.'],
+    ['Derin duvar oturuşu', 30, '3 × {n} saniye', 5, 90, 'Uyluklar yere paralel.']] },
+  { id: 'jack', cat: 'kardiyo', xp: 10, start: [[0, 16], [1, 40], [1, 70]], ladder: [
+    ['Zıplamasız jack', 16, '{n} tekrar', 2, 40, 'Zıplamadan yana adım at, kollarını yukarı kaldır.'],
+    ['Jumping jack', 30, '{n} tekrar', 5, 100, 'Ayak uçlarına yumuşak bas.']] },
+  { id: 'yuruyus', cat: 'kardiyo', xp: 20, start: [[0, 10], [1, 30], [1, 45]], ladder: [
+    ['Yürüyüş', 10, '{n} dakika', 1, 30, 'Konuşabileceğin bir tempo yeterli.'],
+    ['Tempolu yürüyüş', 25, '{n} dakika', 1, 60, 'Hafif nefes nefese kalacağın tempo.']] },
+  { id: 'adim', cat: 'kardiyo', xp: 20, start: [[0, 4000], [0, 8000], [0, 12000]], ladder: [
+    ['Adım hedefi', 4000, '{n} adım', 250, 15000, 'Telefonun adım sayacı yeterli.']] },
+  { id: 'kosu', cat: 'kardiyo', xp: 30, start: [[0, 12], [1, 15], [2, 25]], ladder: [
+    ['Yürü-koş (1 dk koş, 2 dk yürü)', 12, '{n} dakika', 1, 30, 'Çok hafif koş. Diz ağrırsa sadece yürü.'],
+    ['Yürü-koş (2 dk koş, 1 dk yürü)', 15, '{n} dakika', 1, 30, 'Koşarken konuşabilmelisin.'],
+    ['Kesintisiz koşu', 10, '{n} dakika', 1, 45, 'Rahat tempo, yürümeye geçmeden.']] },
+  { id: 'ip', cat: 'kardiyo', xp: 25, start: [[0, 2], [1, 6], [1, 12]], ladder: [
+    ['Hayali ip', 2, '{n} dakika', 1, 8, 'Zıplamadan yerinde say, kollar ip çeviriyormuş gibi dönsün.'],
+    ['İp atlama', 3, '{n} dakika', 1, 15, '1 dakika atla, 30 saniye dinlen.']] },
+  { id: 'merdiven', cat: 'kardiyo', xp: 15, start: [[0, 2], [0, 8], [1, 10]], ladder: [
+    ['Merdiven çıkma', 2, '{n} kat', 1, 15, 'Tırabzana tutun, acele etme.'],
+    ['Merdiven (ikişer basamak)', 5, '{n} kat', 1, 20, 'Bir basamak atlayarak çık.']] },
+  { id: 'bisiklet', cat: 'kardiyo', xp: 25, start: [[0, 10], [0, 25], [0, 40]], ladder: [
+    ['Bisiklet', 10, '{n} dakika', 2, 90, 'Eklem dostu; düz yolda başla, sonra yokuş ekle.']] },
+  { id: 'esneme', cat: 'esneklik', xp: 10, start: [[0, 5], [0, 8], [0, 12]], ladder: [
+    ['Esneme', 5, '{n} dakika', 1, 15, 'Acıtmadan, sadece gerginlik hissedene kadar.']] },
+];
+const DIFFS = [
+  { n: 1, name: 'Başlangıç', desc: 'Yeni başlıyorum ya da kilom fazla. Duvar şınavı gibi en kolay basamaktan, zıplamasız başla.' },
+  { n: 2, name: 'Orta', desc: 'Haftada birkaç gün hareket ediyorum. Diz üstü şınav gibi orta basamaklardan başla.' },
+  { n: 3, name: 'İleri', desc: 'Formdayım. Klasik şınav, burpee ve koşudan başla.' },
+];
+const diffLevel = () => Math.min(3, Math.max(1, Number(state.settings.level) || 2));
+const fmtN = (f, n) => f.replace('{n}', n >= 1000 ? n.toLocaleString('tr-TR') : String(n));
+let progCache = null;
+/* Replays the history (days before today) to find each task's stage and target for today. */
+function progress() {
+  if (progCache) return progCache;
+  const keys = Object.keys(state.history).sort(), since = state.settings.levelSince || '', L = diffLevel();
+  const out = {};
+  for (const t of state.tasks) {
+    let ladder, st, v, st0;
+    if (t.custom) {
+      const m = /^(\d+)\s*(.*)$/.exec(String(t.target || '').trim()); if (!m) continue;
+      const b = Number(m[1]); if (!b) continue;
+      ladder = [[t.name, b, '{n}' + (m[2] ? ' ' + m[2] : ''), b >= 1000 ? 250 : b >= 60 ? 5 : 1, b * 3, '']]; st = 0; v = b;
+    } else {
+      const p = POOL.find(x => x.id === t.id); if (!p) continue;
+      ladder = p.ladder; [st, v] = p.start[L - 1];
+    }
+    st0 = st;
+    let fails = 0, trend = 'start';
+    for (const k of keys) {
+      if (k >= TODAY) break;
+      if (!t.custom && k < since) continue;
+      const h = state.history[k]; if (h.frozen) continue;
+      const e = h.done[t.id], S = ladder[st];
+      if (e && !e.miss) {
+        fails = 0;
+        if (v < S[4]) { v = Math.min(S[4], v + S[3]); trend = 'up'; }
+        else if (st < ladder.length - 1) { st++; v = ladder[st][1]; trend = 'promo'; }
+        else trend = 'max';
+      } else if ((e && e.miss) || (Array.isArray(h.ids) && h.ids.includes(t.id) && Object.keys(h.done).length)) {
+        fails++; trend = 'retry';
+        if (fails >= 3) { fails = 0; trend = 'deload'; v = Math.max(S[1], v - Math.max(S[3], Math.round(v * 0.1 / S[3]) * S[3])); }
+      }
+    }
+    out[t.id] = { st, st0, v, ladder, trend, fails };
+  }
+  return (progCache = out);
+}
+function nextOf(pr) {
+  const S = pr.ladder[pr.st];
+  if (pr.v < S[4]) return { st: pr.st, v: Math.min(S[4], pr.v + S[3]) };
+  if (pr.st < pr.ladder.length - 1) return { st: pr.st + 1, v: pr.ladder[pr.st + 1][1] };
+  return null;
+}
+function view(t) {
+  const pr = progress()[t.id];
+  if (t.custom) return pr ? { ...t, target: fmtN(pr.ladder[0][2], pr.v), pr } : t;
+  const p = POOL.find(x => x.id === t.id); if (!p || !pr) return t;
+  const S = pr.ladder[pr.st];
+  return { ...t, name: S[0], target: fmtN(S[2], pr.v), tip: S[5], cat: p.cat, xp: p.xp + 5 * pr.st, pr };
+}
+const DEFAULT_ACTIVE = ['sinav', 'squat', 'plank', 'mekik', 'yuruyus', 'esneme'];
+const CATS = { guc: 'Güç', kardiyo: 'Kardiyo', esneklik: 'Esneklik' };
+const PERFECT_BONUS = 25;
+const TIERS = ['Çırak', 'Asker', 'Şövalye', 'Şampiyon', 'Efsane'];
+const TIER_AT = [1, 3, 6, 10, 15];
+const TIER_GEAR = ['tahta kılıç ve keten tunik', 'demir kılıç ve deri zırh', 'çelik zırh, miğfer ve kalkan', 'tüylü miğfer ve pelerin', 'altın zırh, taç ve parlayan kılıç'];
+const QUOTES = [
+  'Bugünkü sen, dünkü seni geçmek için burada.',
+  'Küçük bir set, büyük bir alışkanlığın ilk tuğlası.',
+  'Motivasyon gelir gider; rutin kalır.',
+  'Yorgunluk geçer, yaptığın antrenman kalır.',
+  'Mükemmel gün yok, tamamlanmış gün var.',
+  'Bir tik daha, kahramanın bir adım daha güçlü.',
+  'Ayakkabılarını giy, gerisi kendiliğinden gelir.',
+  'Seri bir zincir. Bugün bir halka daha ekle.',
+  'Zor olan ilk beş dakika. Sonrası senin.',
+  'Vücudun, tekrar ettiğin şeye dönüşür.',
+  'Bahane aramak da enerji ister. Onu antrenmana harca.',
+  'Yavaş ilerlemek, hiç ilerlememekten iyidir.',
+  'Bugün akan her damla ter, yarınki gücün.',
+  'Kendine verdiğin sözü tut. En önemli rakibin sensin.',
+  'Hedefin bir kısmı bile sıfırın çok üstünde.',
+  'Bir şınav az görünür. Yüz gün sonra bir daha bak.',
+  'Kahramanlar doğmaz; her gün yeniden seçilir.',
+  'Disiplin, canın istemediğinde de yapabilmektir.',
+  'Plankta bir dakika uzun gelir. Pişmanlık daha uzun sürer.',
+  'Bugünü kazan. Yarın yine buradayız.',
+  'Kendini kimseyle değil, geçen haftaki hâlinle kıyasla.',
+  'Merdiveni seç, asansör bekleyebilir.',
+  'Hareket et; zihin de peşinden gelir.',
+  'Yorgun olduğun gün yaptığın antrenman iki kat sayılır.',
+  'Her görev bir zırh parçası. Bugün hangisini kuşanacaksın?',
+  'Kılıcını bilemenin vakti geldi: ilk görevi tikle.',
+  'Ritmi bulduğunda gerisi kendiliğinden akar.',
+  'Kısa bir yürüyüş bile günün yönünü değiştirir.',
+  'Sen çalıştıkça kahramanın da güçleniyor.',
+  'Bugün yarım yapmak, yarın hiç yapmamaktan iyidir.',
+];
+const BADGES = [
+  { id: 'ilk',      g: '1',    name: 'İlk Adım',         desc: 'İlk görevini tamamla.',                         test: s => s.totalDone >= 1 },
+  { id: 'kusursuz', g: '%100', name: 'Kusursuz Gün',     desc: 'Bir günün bütün görevlerini bitir.',             test: s => s.perfectDays >= 1 },
+  { id: 'seri3',    g: '3',    name: 'Kıvılcım',         desc: '3 gün üst üste seri yap.',                       test: s => s.best >= 3 },
+  { id: 'seri7',    g: '7',    name: 'Haftanın Savaşçısı', desc: '7 gün üst üste seri yap.',                     test: s => s.best >= 7 },
+  { id: 'seri14',   g: '14',   name: 'Demir İrade',      desc: '14 gün üst üste seri yap.',                      test: s => s.best >= 14 },
+  { id: 'seri30',   g: '30',   name: 'Otuz Gün Ateşi',   desc: '30 gün üst üste seri yap.',                      test: s => s.best >= 30 },
+  { id: 'gorev50',  g: '50',   name: 'Elli Darbe',       desc: 'Toplam 50 görev tamamla.',                       test: s => s.totalDone >= 50 },
+  { id: 'gorev200', g: '200',  name: 'İki Yüz Darbe',    desc: 'Toplam 200 görev tamamla.',                      test: s => s.totalDone >= 200 },
+  { id: 'sv3',      g: 'Sv3',  name: 'Asker Rütbesi',    desc: 'Seviye 3’e ulaş.',                               test: s => s.level >= 3 },
+  { id: 'sv6',      g: 'Sv6',  name: 'Şövalye Yemini',   desc: 'Seviye 6’ya ulaş.',                              test: s => s.level >= 6 },
+  { id: 'sv10',     g: 'Sv10', name: 'Şampiyon',         desc: 'Seviye 10’a ulaş.',                              test: s => s.level >= 10 },
+  { id: 'kardiyo',  g: 'K10',  name: 'Yol Arkadaşı',     desc: '10 kardiyo görevi tamamla.',                     test: s => s.cat.kardiyo >= 10 },
+  { id: 'guc',      g: 'G25',  name: 'Taş Gibi',         desc: '25 güç görevi tamamla.',                         test: s => s.cat.guc >= 25 },
+  { id: 'kusursuz7',g: '7×',   name: 'Yedi Kusursuz',    desc: '7 kusursuz gün topla.',                          test: s => s.perfectDays >= 7 },
+  { id: 'erken',    g: '08',   name: 'Şafak Nöbetçisi',  desc: 'Bir görevi sabah 08.00’den önce tamamla.',       test: s => s.early },
+  { id: 'ozel',     g: '+',    name: 'Kendi Yolun',      desc: 'Rutinine kendi görevini ekle.',                  test: s => s.hasCustom },
+  { id: 'terfi',    g: '↑',    name: 'Terfi',            desc: 'Bir hareketin bir üst basamağına geç (ör. duvar şınavından eğimli şınava).', test: s => s.promos >= 1 },
+  { id: 'tarti',    g: 'kg',   name: 'Dürüst Tartı',     desc: 'İlk kilo ölçümünü kaydet.',                      test: s => s.bodyCount >= 1 },
+  { id: 'kilo1',    g: '−1',   name: 'İlk Kilo',         desc: 'Başlangıca göre 1 kg ver.',                      test: s => s.lost >= 1 },
+  { id: 'kilo5',    g: '−5',   name: 'Beş Kilo',         desc: 'Başlangıca göre 5 kg ver.',                      test: s => s.lost >= 5 },
+  { id: 'bel',      g: 'cm',   name: 'Kemer Deliği',     desc: 'Bel ölçünü 3 cm azalt.',                         test: s => s.waistLost >= 3 },
+];
+const WEIGH_XP = 10;
+const bodyKeys = () => Object.keys(state.body?.entries || {}).sort();
+const fmtKg = v => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtShort = k => parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const weekStart = k => { const d = parseKey(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return keyOf(d); };
+let TODAY = keyOf(new Date());
+
+/* ---------- state ---------- */
+const LS_KEY = 'hareket.v1';
+function defaultState() {
+  return {
+    v: 1, heroName: 'Kahraman',
+    tasks: POOL.map(t => ({ id: t.id, cat: t.cat, xp: t.xp, custom: false, active: DEFAULT_ACTIVE.includes(t.id) })),
+    history: {}, settings: { sound: true, threshold: 70, level: 0, levelSince: '' }, badgesSeen: [], updatedAt: 0, diffNudgeOff: '', bodyNudgeOff: '',
+    body: { entries: {}, goal: null },
+  };
+}
+function normalize(s) {
+  const d = defaultState();
+  if (!s || typeof s !== 'object') return d;
+  const out = { ...d, ...s, settings: { ...d.settings, ...(s.settings || {}) } };
+  out.tasks = Array.isArray(s.tasks) ? s.tasks.filter(t => t && t.id && (t.custom ? t.name : POOL.some(p => p.id === t.id))) : d.tasks;
+  for (const p of POOL) if (!out.tasks.some(t => t.id === p.id)) out.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: false });
+  out.history = (s.history && typeof s.history === 'object') ? s.history : {};
+  for (const k in out.history) { const h = out.history[k]; if (!h || typeof h !== 'object') delete out.history[k]; else { h.done = h.done || {}; h.total = h.total || 0; } }
+  out.badgesSeen = Array.isArray(s.badgesSeen) ? s.badgesSeen : [];
+  const b = (s.body && typeof s.body === 'object') ? s.body : {};
+  out.body = { entries: (b.entries && typeof b.entries === 'object') ? b.entries : {}, goal: Number(b.goal) || null };
+  for (const k in out.body.entries) { const e = out.body.entries[k]; if (!e || !(Number(e.w) > 0)) delete out.body.entries[k]; }
+  return out;
+}
+function loadLocal() { try { const raw = localStorage.getItem(LS_KEY); return raw ? normalize(JSON.parse(raw)) : defaultState(); } catch (e) { return defaultState(); } }
+function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+let state = loadLocal();
+
+const active = () => state.tasks.filter(t => t.active).map(view);
+function dayRec(k, create) {
+  if (!state.history[k] && create) state.history[k] = { done: {}, total: 0, frozen: false };
+  return state.history[k];
+}
+function totalOf(k) { return k === TODAY ? active().length : (state.history[k]?.total || 0); }
+function doneOf(k) { const h = state.history[k]; return h ? Object.keys(h.done).length : 0; }
+function qualifies(k) {
+  const h = state.history[k]; if (!h) return false;
+  if (h.frozen) return true;
+  const t = totalOf(k); return t > 0 && doneOf(k) / t * 100 >= state.settings.threshold - 1e-9;
+}
+function isPerfect(k) { const t = totalOf(k), h = state.history[k]; return t > 0 && doneOf(k) >= t && !Object.values(h.done).some(e => e.miss); }
+
+function levelFromXp(xp) {
+  let L = 1, need = 100;
+  while (xp >= need) { xp -= need; L++; need = 100 + (L - 1) * 25; }
+  return { level: L, into: xp, need };
+}
+const tierOf = L => L >= 15 ? 4 : L >= 10 ? 3 : L >= 6 ? 2 : L >= 3 ? 1 : 0;
+
+function stats() {
+  const keys = Object.keys(state.history).sort();
+  let totalDone = 0, perfectDays = 0, xp = 0, freezes = 0, early = false;
+  const cat = { guc: 0, kardiyo: 0, esneklik: 0 };
+  for (const k of keys) {
+    const h = state.history[k];
+    for (const e of Object.values(h.done)) { totalDone++; xp += e.xp || 0; cat[e.cat] = (cat[e.cat] || 0) + 1; if (typeof e.h === 'number' && e.h < 8) early = true; }
+    if (isPerfect(k)) { perfectDays++; xp += PERFECT_BONUS; }
+    if (h.frozen) freezes++;
+  }
+  let best = 0, run = 0;
+  if (keys.length) { for (let k = keys[0]; k <= TODAY; k = addDays(k, 1)) { if (qualifies(k)) { run++; if (run > best) best = run; } else if (k !== TODAY) run = 0; } }
+  let cur = 0; for (let k = qualifies(TODAY) ? TODAY : addDays(TODAY, -1); qualifies(k); k = addDays(k, -1)) cur++;
+  const bk = bodyKeys(), weighWeeks = new Set(bk.map(weekStart)).size;
+  xp += weighWeeks * WEIGH_XP;
+  const fw = bk.length ? state.body.entries[bk[0]].w : 0, lw = bk.length ? state.body.entries[bk[bk.length - 1]].w : 0;
+  const waists = bk.map(k => state.body.entries[k].waist).filter(v => Number(v) > 0);
+  const lv = levelFromXp(xp);
+  return { totalDone, perfectDays, xp, freezes, early, cat, best, cur, ...lv, hasCustom: state.tasks.some(t => t.custom), promos: Object.values(progress()).filter(p => p.st > p.st0).length,
+    bodyCount: bk.length, lost: bk.length ? +(fw - lw).toFixed(1) : 0, waistLost: waists.length > 1 ? waists[0] - waists[waists.length - 1] : 0 };
+}
+
+/* ---------- persistence: local + account (db) ---------- */
+let docRef = null, writing = false, again = false, wTimer = null, syncStatus = 'local';
+function save() {
+  progCache = null;
+  const h = state.history[TODAY]; if (h) { const a = active(); h.total = a.length; h.ids = a.map(t => t.id); }
+  state.updatedAt = Date.now();
+  saveLocal(); queueWrite();
+}
+function queueWrite() { if (!docRef) return; clearTimeout(wTimer); wTimer = setTimeout(flush, 700); }
+async function flush() {
+  if (!docRef) return;
+  if (writing) { again = true; return; }
+  writing = true;
+  try { await docRef.set(JSON.parse(JSON.stringify(state))); syncStatus = 'synced'; }
+  catch (e) { if (e && e.code === 'unavailable') setTimeout(queueWrite, 1200 + Math.random() * 1500); else syncStatus = 'error'; }
+  writing = false; renderSync();
+  if (again) { again = false; flush(); }
+}
+async function initSync() {
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const user = await window.claude.use('user'); if (!user) return;
+    const uid = await user.id(); if (!uid) return;
+    const db = await window.claude.use('db'); if (!db) return;
+    docRef = db.doc('data/users/' + uid + '/state');
+    syncStatus = 'connecting'; renderSync();
+    const timer = setTimeout(() => { if (syncStatus === 'connecting') { syncStatus = 'slow'; renderSync(); } }, 10000);
+    docRef.onSnapshot(snap => {
+      if (snap.metadata.hasPendingWrites) return;
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (syncStatus !== 'error') syncStatus = 'synced'; }
+      const remote = snap.exists ? snap.data() : null;
+      if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+        state = normalize(JSON.parse(JSON.stringify(remote))); saveLocal(); renderAll();
+      } else if (!snap.metadata.fromCache && (!remote || (remote.updatedAt || 0) < (state.updatedAt || 0)) && state.updatedAt > 0) {
+        queueWrite();
+      }
+      renderSync();
+    }, () => { clearTimeout(timer); syncStatus = 'error'; renderSync(); });
+  } catch (e) { /* stays local */ }
+}
+
+/* ---------- sound & haptics ---------- */
+let actx = null;
+function tone(freq, dur = .12, type = 'sine', when = 0, vol = .16) {
+  if (!state.settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .03);
+  } catch (e) {}
+}
+function buzz(p) { if (!state.settings.sound) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+const sfx = {
+  tick: p => { tone(560 + p * 420, .09, 'triangle'); tone(840 + p * 420, .14, 'sine', .06, .12); buzz(12); },
+  untick: () => { tone(330, .1, 'triangle', 0, .12); buzz(6); },
+  perfect: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', i * .09)); buzz([20, 40, 20, 40, 60]); },
+  level: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, .16, 'square', i * .1, .07)); [523, 659, 1047].forEach(f => tone(f, .7, 'triangle', .45, .1)); buzz([30, 50, 30, 50, 120]); },
+  badge: () => { tone(988, .12, 'sine', 0, .14); tone(1319, .3, 'sine', .1, .14); buzz([15, 30, 15]); },
+  freeze: () => { tone(1200, .25, 'sine', 0, .08); tone(1500, .3, 'sine', .08, .06); },
+};
+
+/* ---------- hero illustration ---------- */
+function heroSVG(level, mood) {
+  const t = tierOf(level), O = '#2B2340', sw = 'stroke="#2B2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+  const skin = '#F5C6A0';
+  const armor = ['#C49668', '#8E5B3B', '#B3BDCD', '#BCC6D6', '#F0C24B'][t];
+  const armorD = ['#9A6E44', '#6B4129', '#7F8BA0', '#8792A8', '#C99328'][t];
+  const gold = '#F0C24B';
+  let s = `<svg class="hero" viewBox="0 0 200 230" role="img" aria-label="${TIERS[t]} kahraman, seviye ${level}">`;
+  s += `<defs><radialGradient id="aura${t}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient></defs>`;
+  if (t >= 4) s += `<circle cx="100" cy="112" r="98" fill="url(#aura${t})"/>`;
+  s += `<ellipse cx="100" cy="216" rx="54" ry="7" fill="${O}" opacity=".16"/>`;
+  s += `<g class="breath">`;
+  if (t >= 3) s += `<path d="M70 128 Q100 120 130 128 L148 204 Q100 214 52 204 Z" fill="${t >= 4 ? '#7A3FC4' : '#C8423A'}" ${sw}/>`;
+  s += `<rect x="80" y="174" width="16" height="32" rx="7" fill="${armorD}" ${sw}/><rect x="104" y="174" width="16" height="32" rx="7" fill="${armorD}" ${sw}/>`;
+  s += `<rect x="75" y="198" width="24" height="13" rx="6" fill="#4A3426" ${sw}/><rect x="101" y="198" width="24" height="13" rx="6" fill="#4A3426" ${sw}/>`;
+  s += `<rect x="66" y="118" width="68" height="68" rx="25" fill="${armor}" ${sw}/>`;
+  if (t <= 1) {
+    s += `<path d="M88 121 L100 136 L112 121" fill="none" ${sw}/>`;
+    s += `<rect x="68" y="160" width="64" height="9" fill="${t === 0 ? '#6B4A2E' : '#3D2A1E'}"/><rect x="93" y="157" width="14" height="15" rx="3" fill="${gold}" ${sw}/>`;
+  } else {
+    s += `<path d="M79 131 Q100 123 121 131 L118 160 Q100 172 82 160 Z" fill="${armorD}" opacity=".55"/>`;
+    s += `<path d="M80 131 Q100 124 120 131" fill="none" stroke="${t >= 3 ? gold : armorD}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<circle cx="100" cy="146" r="7.5" fill="${t >= 3 ? gold : '#E7ECF3'}" ${sw}/>`;
+  }
+  // sword (behind head, in right hand)
+  if (t === 0) {
+    s += `<rect x="138" y="98" width="11" height="56" rx="4" fill="#C99A62" ${sw}/><rect x="129" y="148" width="29" height="8" rx="3" fill="#8B5A3C" ${sw}/>`;
+  } else {
+    const top = t === 1 ? 84 : 52, blade = t >= 4 ? '#FFF3C4' : '#DDE3EC';
+    if (t >= 4) s += `<path d="M143 ${top - 10} L154 ${top + 4} L154 150 L132 150 L132 ${top + 4} Z" fill="#FFE7A0" opacity=".55"/>`;
+    s += `<path d="M143 ${top} L150 ${top + 10} L150 150 L136 150 L136 ${top + 10} Z" fill="${blade}" ${sw}/>`;
+    s += `<path d="M143 ${top + 14} V144" stroke="${O}" stroke-width="2" opacity=".35"/>`;
+    s += `<rect x="126" y="147" width="34" height="9" rx="3" fill="${t >= 3 ? gold : '#6B4129'}" ${sw}/><rect x="139" y="155" width="8" height="14" rx="2" fill="#4A3426" ${sw}/>`;
+  }
+  s += `<circle cx="143" cy="163" r="10" fill="${t >= 2 ? armorD : skin}" ${sw}/>`;
+  // shield or left hand
+  if (t >= 2) {
+    s += `<path d="M36 138 Q57 129 78 138 L76 166 Q57 188 38 166 Z" fill="${t >= 4 ? gold : '#3E63D8'}" ${sw}/>`;
+    s += `<path d="M57 145 V174 M46 156 H68" stroke="${t >= 4 ? '#FFFFFF' : gold}" stroke-width="5" stroke-linecap="round"/>`;
+  } else {
+    s += `<circle cx="60" cy="160" r="10" fill="${skin}" ${sw}/>`;
+  }
+  // head
+  s += `<circle cx="100" cy="80" r="46" fill="${skin}" ${sw}/>`;
+  if (t <= 1) {
+    s += `<path d="M56 76 Q58 33 100 33 Q142 33 144 76 Q130 58 114 62 Q102 49 87 62 Q70 58 56 76 Z" fill="#5A3A26" ${sw}/>`;
+    if (t === 1) s += `<path d="M58 66 Q100 47 142 66" fill="none" stroke="#C8423A" stroke-width="8" stroke-linecap="round"/>`;
+  } else {
+    const hc = t >= 4 ? gold : '#B3BDCD';
+    s += `<path d="M51 84 Q51 29 100 29 Q149 29 149 84 L136 84 Q134 57 100 57 Q66 57 64 84 Z" fill="${hc}" ${sw}/>`;
+    s += `<circle cx="70" cy="62" r="2.6" fill="${O}" opacity=".45"/><circle cx="130" cy="62" r="2.6" fill="${O}" opacity=".45"/><path d="M100 30 V57" stroke="${O}" stroke-width="3" opacity=".3"/>`;
+    if (t === 3) s += `<path d="M100 31 Q95 6 120 4 Q109 15 124 21 Q109 23 107 33 Z" fill="#C8423A" ${sw}/>`;
+    if (t >= 4) s += `<path d="M76 39 L82 18 L91 32 L100 12 L109 32 L118 18 L124 39 Z" fill="${gold}" ${sw}/><circle cx="100" cy="30" r="4" fill="#C8423A"/>`;
+  }
+  // face
+  if (mood === 'happy') {
+    s += `<path d="M77 88 Q84 78 91 88 M109 88 Q116 78 123 88" fill="none" stroke="${O}" stroke-width="4.5" stroke-linecap="round"/>`;
+    s += `<path d="M89 101 Q100 115 111 101 Z" fill="#8A3A3A" ${sw} stroke-width="3"/>`;
+  } else if (mood === 'tired') {
+    s += `<path d="M78 87 H91 M109 87 H122" stroke="${O}" stroke-width="4.5" stroke-linecap="round"/>`;
+    s += `<path d="M94 105 H106" stroke="${O}" stroke-width="3.5" stroke-linecap="round"/>`;
+    s += `<path d="M137 58 Q143 68 137 72 Q131 68 137 58 Z" fill="#7CC4F0" stroke="${O}" stroke-width="2"/>`;
+  } else {
+    s += `<circle cx="84" cy="86" r="6.5" fill="${O}"/><circle cx="116" cy="86" r="6.5" fill="${O}"/><circle cx="86.5" cy="83.5" r="2.2" fill="#fff"/><circle cx="118.5" cy="83.5" r="2.2" fill="#fff"/>`;
+    s += `<path d="M92 102 Q100 109 108 102" fill="none" stroke="${O}" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+  s += `<ellipse cx="73" cy="99" rx="7" ry="4.5" fill="#F09A8A" opacity=".75"/><ellipse cx="127" cy="99" rx="7" ry="4.5" fill="#F09A8A" opacity=".75"/>`;
+  s += `</g></svg>`;
+  return s;
+}
+function mood(st) {
+  const t = totalOf(TODAY), d = doneOf(TODAY);
+  if (t > 0 && (d / t * 100 >= state.settings.threshold || state.history[TODAY]?.frozen)) return 'happy';
+  if (d === 0 && st.cur === 0 && Object.keys(state.history).length > 0 && !qualifies(addDays(TODAY, -1))) return 'tired';
+  return 'normal';
+}
+function medal(b, earned) {
+  const fs = b.g.length >= 4 ? 13 : b.g.length === 3 ? 15 : 19;
+  return `<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M17 2 L26 14 L35 2" fill="none" stroke="${earned ? '#C8423A' : '#8892A6'}" stroke-width="6"/>
+    <circle cx="26" cy="30" r="19" fill="${earned ? '#F0C24B' : '#C9CFDA'}" stroke="#2B2340" stroke-width="3"/>
+    <circle cx="26" cy="30" r="13.5" fill="none" stroke="${earned ? '#C99328' : '#A3ABBA'}" stroke-width="2"/>
+    <text x="26" y="${30 + fs * .36}" text-anchor="middle" font-family="Bricolage Grotesque, Figtree, sans-serif" font-weight="800" font-size="${fs}" fill="#2B2340">${esc(b.g)}</text></svg>`;
+}
+
+/* ---------- icons ---------- */
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5.5 6 5.5 11.2A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.8c0-2.4 1.2-3.9 2.4-5 .1 1.6.8 2.8 2 3.4C10.6 8.2 11 5 12 2z"/><path d="M12 22a3 3 0 0 1-3-3c0-1.6 1.2-2.4 1.8-3.6.6 1 1.2 1.3 2 1.5.7-.9 1-1.8 1-2.8 1 1 2.2 2.6 2.2 4.4A4 4 0 0 1 12 22z" opacity=".55"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/></svg>',
+};
+
+/* ---------- rendering ---------- */
+let tab = 'today', calMonth = TODAY.slice(0, 7), armedDel = null, armedReset = false;
+function canFreeze(k) {
+  const ws = weekStart(k), we = addDays(ws, 6);
+  return !Object.keys(state.history).some(d => d >= ws && d <= we && d !== k && state.history[d].frozen);
+}
+/* Suggest moving up after 14+ days at a level with 11 of the last 14 days on target;
+   suggest moving down after 7+ days with at most 2 of the last 7 on target. */
+function diffNudge() {
+  const lv = Number(state.settings.level); if (!lv) return null;
+  if (state.diffNudgeOff && state.diffNudgeOff > TODAY) return null;
+  const since = state.settings.levelSince || TODAY;
+  const days = Math.round((parseKey(TODAY) - parseKey(since)) / 864e5);
+  const hits = n => { let c = 0; for (let i = 1; i <= n; i++) { const k = addDays(TODAY, -i); if (k >= since && qualifies(k)) c++; } return c; };
+  if (lv > 1 && days >= 7 && hits(7) <= 2) return 'down';
+  return null;
+}
+function setDifficulty(n) {
+  const before = stats(), first = !state.settings.level;
+  state.settings.level = n; state.settings.levelSince = TODAY; state.diffNudgeOff = '';
+  $('#modalRoot').innerHTML = '';
+  afterChange(before);
+  toast(first ? `Hazırız! ${DIFFS[n - 1].name} seviyesinde başlıyorsun.` : `Görevler ${DIFFS[n - 1].name} seviyesine göre güncellendi`);
+}
+function onboarding() {
+  $('#modalRoot').innerHTML = `<div class="modal" id="onbModal" role="dialog" aria-modal="true" aria-labelledby="onbTitle"><div class="modal-card">
+    <div class="stage-sm">${heroSVG(1, 'happy')}</div>
+    <span class="eyebrow">Hoş geldin</span><h2 id="onbTitle" style="font-size:24px">Nereden başlıyoruz?</h2>
+    <p>Seviye sadece başlangıç noktan. Her başarılı idmanda hedef biraz artar; tavana ulaşınca bir sonraki harekete geçersin (duvar şınavı → diz üstü → şınav).</p>
+    <div class="diff-opts">${DIFFS.map(d => `<button class="diff-opt" data-diff="${d.n}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('')}</div>
+    <div class="safety">Kalp, tansiyon ya da eklem sorunun varsa yeni bir programa başlamadan önce doktoruna danış. Hareket sırasında ağrı, göğüste sıkışma ya da baş dönmesi olursa dur.</div>
+  </div></div>`;
+}
+function xpbarHTML(st) {
+  const pct = Math.round(st.into / st.need * 100);
+  return `<div class="xpbar-top"><span>Seviye ${st.level} · ${TIERS[tierOf(st.level)]}</span><span class="num">${st.into} / ${st.need} XP</span></div>
+    <div class="bar" role="progressbar" aria-label="Sonraki seviyeye ilerleme" aria-valuemin="0" aria-valuemax="${st.need}" aria-valuenow="${st.into}"><i style="width:${pct}%"></i></div>`;
+}
+function renderToday(st) {
+  $('#dateLabel').textContent = parseKey(TODAY).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const list = active(), h = state.history[TODAY], t = list.length, d = doneOf(TODAY), th = state.settings.threshold;
+  const pct = t ? d / t : 0;
+  $('#miniHero').innerHTML = heroSVG(st.level, mood(st));
+  const C = 2 * Math.PI * 32, thA = th / 100;
+  const tx = 37 + 32 * Math.cos(thA * 2 * Math.PI), ty = 37 + 32 * Math.sin(thA * 2 * Math.PI);
+  $('#ring').innerHTML = `<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="32" fill="none" stroke="var(--surface-2)" stroke-width="8"/>
+    <circle cx="37" cy="37" r="32" fill="none" stroke="${pct >= 1 ? 'var(--ok)' : 'var(--accent)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" style="transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)"/>
+    ${th < 100 ? `<circle cx="${tx}" cy="${ty}" r="3.4" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>` : ''}</svg><div class="lbl num">${d}/${t}</div>`;
+  const need = Math.max(0, Math.ceil(t * th / 100 - 1e-9) - d);
+  let meta;
+  if (h?.frozen) meta = `<b>İzin günü</b><span>Serin korunuyor. Yine de tiklersen XP kazanırsın.</span>`;
+  else if (t === 0) meta = `<b>Rutin boş</b><span>Rutin sekmesinden görev seç.</span>`;
+  else if (d >= t) meta = `<b>Kusursuz gün!</b><span>+${PERFECT_BONUS} bonus XP kazandın.</span>`;
+  else if (need === 0) meta = `<b>Seri güvende</b><span>Hepsini bitir, +${PERFECT_BONUS} bonus XP al.</span>`;
+  else meta = `<b>Seri için ${need} görev daha</b><span>Hedef: görevlerin %${th}'i</span>`;
+  $('#ringMeta').innerHTML = meta;
+  $('#chips').innerHTML = `<span class="chip streak">${ICON.flame}<span class="num">${st.cur}</span>&nbsp;gün seri</span><span class="chip level">${ICON.star}<span class="num">${st.xp}</span>&nbsp;XP</span>`;
+  $('#xpbar').innerHTML = xpbarHTML(st);
+  const doy = Math.floor((parseKey(TODAY) - new Date(parseKey(TODAY).getFullYear(), 0, 0)) / 864e5);
+  $('#quote').textContent = QUOTES[doy % QUOTES.length];
+
+  // rescue yesterday
+  const y = addDays(TODAY, -1), yy = addDays(TODAY, -2);
+  let banners = '';
+  if (!qualifies(y) && qualifies(yy) && canFreeze(y) && !state.dismissRescue?.[y]) {
+    let prev = 0; for (let k = yy; qualifies(k); k = addDays(k, -1)) prev++;
+    banners += `<div class="banner"><p><b>Dün hedefi tutturamadın.</b> ${prev} günlük serin bozulmak üzere. Bu haftaki izin hakkını dün için kullanıp seriyi kurtarabilirsin.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn frost" id="rescueBtn">Seriyi kurtar</button><button class="btn ghost" id="rescueNo">Gerek yok</button></div></div>`;
+  }
+  const nudge = diffNudge(), lvNow = diffLevel();
+  if (nudge === 'up') banners += `<div class="banner nudge-up"><p><b>Rutin sana kolay gelmeye başladı.</b> Son iki haftada neredeyse her gün hedefi tutturdun. ${DIFFS[lvNow].name} seviyesine geçmeye hazır olabilirsin.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-diff="${lvNow + 1}">${DIFFS[lvNow].name} seviyesine geç</button><button class="btn ghost" id="nudgeNo">Şimdilik kalsın</button></div></div>`;
+  if (nudge === 'down') banners += `<div class="banner"><p><b>Son günler zor geçmiş gibi.</b> Bu çok normal. Bir seviye inmek seriyi yeniden başlatmanın en kolay yolu; hazır olunca geri çıkarsın.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn frost" data-diff="${lvNow - 1}">${DIFFS[lvNow - 2].name} seviyesine in</button><button class="btn ghost" id="nudgeNo">Böyle devam</button></div></div>`;
+  const wk = weekStart(TODAY);
+  if (!bodyKeys().some(k => weekStart(k) === wk) && state.bodyNudgeOff !== wk) banners += `<div class="banner"><p><b>Haftalık tartı zamanı.</b> Ölçümünü kaydet, +${WEIGH_XP} XP kazan. Haftada bir kez yeterli.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-go="cal" data-scroll="bodyHead">Ölçüm gir</button><button class="btn ghost" id="bodyNo">Bu hafta değil</button></div></div>`;
+  $('#rescue').innerHTML = banners;
+
+  $('#taskHint').textContent = t ? `${DIFFS[lvNow - 1].name} · %${Math.round(pct * 100)} tamam` : '';
+  if (!t) { $('#tasks').innerHTML = `<div class="empty">Bugün için görev yok. <button class="btn primary" data-go="routine" style="margin-top:10px">Rutinini kur</button></div>`; }
+  else {
+    $('#tasks').innerHTML = list.map(task => {
+      const e = h?.done[task.id], on = !!e, pr = task.pr;
+      const chip = !pr ? '' : {
+        up: '<span class="pchip up">▲ arttı</span>', promo: '<span class="pchip promo">Yeni hareket</span>',
+        retry: '<span class="pchip">Tekrar dene</span>', deload: '<span class="pchip">Hafifletildi</span>', max: '<span class="pchip promo">Zirve</span>',
+      }[pr.trend] || '';
+      const showTip = task.tip && (lvNow === 1 || (pr && (pr.trend === 'promo' || pr.trend === 'start')));
+      let sub = '';
+      if (on && e.miss) sub = `<div class="task-sub"><span>Kısmen yapıldı: yarım XP, hedef artmaz.</span><button class="linkbtn" data-miss="${esc(task.id)}">Geri al</button></div>`;
+      else if (on && pr) {
+        const nx = nextOf(pr);
+        const nTxt = !nx ? 'Zirvedesin, böyle devam.' : nx.st > pr.st ? `Sonraki idman: <b>${esc(pr.ladder[nx.st][0])}</b>, ${esc(fmtN(pr.ladder[nx.st][2], nx.v))}` : `Sonraki idman: <b>${esc(fmtN(pr.ladder[pr.st][2], nx.v))}</b>`;
+        sub = `<div class="task-sub"><span>${nTxt}</span><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button></div>`;
+      } else if (on) sub = `<div class="task-sub"><span></span><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button></div>`;
+      return `<div class="task-wrap${e?.miss ? ' missed' : ''}"><button class="task" data-id="${esc(task.id)}" aria-pressed="${on}">
+        <span class="check">${ICON.check}</span>
+        <span class="t-main"><span class="t-name">${esc(task.name)}</span><span class="t-target"><span class="cat-dot cat-${esc(task.cat)}"></span>${esc(task.target || CATS[task.cat])}${chip}</span>${showTip ? `<span class="t-tip">${esc(task.tip)}</span>` : ''}</span>
+        <span class="xp">+${e?.miss ? e.xp : Number(task.xp) || 0}</span></button>${sub}</div>`;
+    }).join('');
+  }
+  // freeze
+  if (h?.frozen) {
+    $('#freezeBox').innerHTML = `<div class="freeze">${ICON.snow}<div class="txt"><b>Bugün izin günü</b><span>Seri sayacın donduruldu.</span></div><button class="btn ghost" id="unfreezeBtn">Geri al</button></div>`;
+  } else if (canFreeze(TODAY)) {
+    $('#freezeBox').innerHTML = `<div class="freeze">${ICON.snow}<div class="txt"><b>Hasta mısın, yorgun musun?</b><span>Haftada 1 izin günü hakkın var. Seri bozulmaz.</span></div><button class="btn frost" id="freezeBtn">İzin al</button></div>`;
+  } else {
+    $('#freezeBox').innerHTML = `<div class="freeze">${ICON.snow}<div class="txt"><b>Bu haftanın izni kullanıldı</b><span>Yeni hak pazartesi gelir.</span></div></div>`;
+  }
+}
+function renderHero(st) {
+  const t = tierOf(st.level);
+  $('#bigHero').innerHTML = heroSVG(st.level, mood(st));
+  const inp = $('#heroName'); if (document.activeElement !== inp) inp.value = state.heroName;
+  $('#rankLine').innerHTML = `<b>${TIERS[t]}</b> · Seviye ${st.level}`;
+  $('#xpbar2').innerHTML = xpbarHTML(st);
+  $('#statgrid').innerHTML = [
+    ['Güç', st.cat.guc], ['Dayanıklılık', st.cat.kardiyo], ['Esneklik', st.cat.esneklik], ['Disiplin (en uzun seri)', st.best],
+  ].map(([l, v]) => `<div class="stat"><span>${l}</span><b class="num">${v}</b></div>`).join('');
+  $('#unlock').innerHTML = t < 4 ? `Seviye <b>${TIER_AT[t + 1]}</b>’te <b>${TIERS[t + 1]}</b> olursun: ${TIER_GEAR[t + 1]}.` : `Efsane oldun. Altın zırh senin. Seriyi sürdürmeye devam!`;
+  const earned = BADGES.filter(b => b.test(st));
+  $('#badgeCount').textContent = `${earned.length} / ${BADGES.length}`;
+  $('#badges').innerHTML = BADGES.map(b => { const e = b.test(st); return `<button class="badge ${e ? '' : 'locked'}" data-badge="${b.id}" aria-label="${esc(b.name)}${e ? ', kazanıldı' : ', kilitli'}">${medal(b, e)}<b>${esc(b.name)}</b></button>`; }).join('');
+}
+function renderCal(st) {
+  const [Y, M] = calMonth.split('-').map(Number);
+  const first = new Date(Y, M - 1, 1);
+  $('#calTitle').textContent = first.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+  const lead = (first.getDay() + 6) % 7, days = new Date(Y, M, 0).getDate();
+  let g = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i = 0; i < lead; i++) g += `<div class="day blank"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const k = `${Y}-${pad(M)}-${pad(d)}`, h = state.history[k];
+    let cls = 'day', label = 'kayıt yok';
+    if (k > TODAY) { cls += ' future'; label = 'gelecek'; }
+    else if (h?.frozen) { cls += ' frozen'; label = 'izin günü'; }
+    else if (isPerfect(k)) { cls += ' perfect'; label = 'kusursuz'; }
+    else if (qualifies(k)) { cls += ' hit'; label = 'hedef tuttu'; }
+    else if (doneOf(k) > 0) { cls += ' partial'; label = 'kısmen'; }
+    if (k === TODAY) cls += ' today';
+    g += `<div class="${cls}" title="${d}: ${label}" aria-label="${d}, ${label}">${d}</div>`;
+  }
+  $('#calGrid').innerHTML = g;
+  $('#legend').innerHTML = [
+    ['var(--accent-soft)', 'Kısmen'], ['color-mix(in srgb, var(--accent) 55%, var(--surface))', `Hedef (%${state.settings.threshold}+)`], ['var(--accent)', 'Kusursuz'], ['var(--frost-soft)', 'İzin'],
+  ].map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
+  $('#calNext').disabled = calMonth >= TODAY.slice(0, 7);
+  $('#totals').innerHTML = [
+    ['Şu anki seri', st.cur + ' gün'], ['En uzun seri', st.best + ' gün'], ['Tamamlanan görev', st.totalDone], ['Kusursuz gün', st.perfectDays],
+  ].map(([l, v]) => `<div class="stat" style="background:var(--surface);box-shadow:var(--shadow)"><span>${l}</span><b class="num">${v}</b></div>`).join('');
+}
+/* ---------- body tracking ---------- */
+let bodyPts = [];
+const CW = 340, CH = 176, PL = 36, PR = 14, PT = 16, PB = 26;
+function renderBody() {
+  const keys = bodyKeys(), E = state.body.entries, goal = state.body.goal;
+  const inpD = $('#bDate'); inpD.max = TODAY; if (!inpD.value || inpD.value > TODAY) inpD.value = TODAY;
+  const g = $('#goalW'); if (document.activeElement !== g) g.value = goal ?? '';
+  $('#bodyHint').textContent = keys.length ? `${keys.length} ölçüm` : '';
+  bodyPts = [];
+  if (!keys.length) {
+    $('#bodyStats').innerHTML = ''; $('#goalBar').innerHTML = ''; $('#bodyList').innerHTML = '';
+    $('#bodyChart').innerHTML = `<div class="chart-empty">İlk ölçümünü aşağıya gir. Grafik ikinci ölçümden sonra çizilir.</div>`;
+    return;
+  }
+  const first = E[keys[0]], last = E[keys[keys.length - 1]];
+  const diff = +(last.w - first.w).toFixed(1);
+  const signed = (v, u) => v === 0 ? `0 ${u}` : `${v < 0 ? '−' : '+'}${u === 'kg' ? fmtKg(Math.abs(v)) : Math.abs(v)} ${u}`;
+  const waists = keys.filter(k => Number(E[k].waist) > 0);
+  let fourth;
+  if (goal) fourth = ['Hedefe kalan', `${fmtKg(Math.abs(last.w - goal))} kg`, `Hedef ${fmtKg(goal)} kg`];
+  else if (waists.length) { const wd = +(E[waists.at(-1)].waist - E[waists[0]].waist).toFixed(1); fourth = ['Bel', `${E[waists.at(-1)].waist} cm`, waists.length > 1 ? signed(wd, 'cm') + ' toplam' : 'İlk bel ölçümü']; }
+  else fourth = ['Bel', '—', 'Bel ölçüsü de ekleyebilirsin'];
+  $('#bodyStats').innerHTML = [
+    ['Şimdi', `${fmtKg(last.w)} kg`, fmtShort(keys.at(-1))],
+    ['Başlangıç', `${fmtKg(first.w)} kg`, fmtShort(keys[0])],
+    ['Değişim', signed(diff, 'kg'), diff < 0 ? 'Harika gidiyorsun' : keys.length > 1 ? 'Tek ölçüme değil, eğilime bak' : 'İkinci ölçümü bekliyor'],
+    fourth,
+  ].map(([l, v, s]) => `<div class="stat"><span>${l}</span><b class="num">${v}</b><span class="sub">${s}</span></div>`).join('');
+  if (goal && first.w !== goal) {
+    const p = Math.max(0, Math.min(1, (first.w - last.w) / (first.w - goal)));
+    $('#goalBar').innerHTML = `<div class="xpbar"><div class="xpbar-top"><span>Hedefe ilerleme</span><span class="num">%${Math.round(p * 100)}</span></div>
+      <div class="bar" role="progressbar" aria-label="Hedef kiloya ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}"><i style="width:${p * 100}%;background:var(--ok)"></i></div></div>`;
+  } else $('#goalBar').innerHTML = '';
+
+  if (keys.length < 2) $('#bodyChart').innerHTML = `<div class="chart-empty">Grafik ikinci ölçümden sonra çizilir. Gelecek hafta tekrar tartıl.</div>`;
+  else {
+    const ts = keys.map(k => parseKey(k).getTime()), t0 = ts[0], span = Math.max(1, ts.at(-1) - t0);
+    const vals = keys.map(k => E[k].w).concat(goal ? [goal] : []);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const step = [0.5, 1, 2, 5, 10, 20].find(s => (Math.ceil(hi / s) - Math.floor(lo / s)) <= 4) || 20;
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+    const x = t => PL + (t - t0) / span * (CW - PL - PR), y = v => PT + (hi - v) / (hi - lo) * (CH - PT - PB);
+    let s = `<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Kilo grafiği: ${keys.length} ölçüm, ${fmtKg(first.w)} kg'dan ${fmtKg(last.w)} kg'a">`;
+    for (let v = lo; v <= hi + 1e-9; v += step) {
+      s += `<line x1="${PL}" x2="${CW - PR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+      s += `<text x="${PL - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="Figtree, sans-serif">${fmtKg(v).replace(',0', '')}</text>`;
+    }
+    s += `<text x="${PL}" y="${CH - 6}" font-size="10.5" fill="var(--muted)" font-family="Figtree, sans-serif">${fmtShort(keys[0])}</text>`;
+    s += `<text x="${CW - PR}" y="${CH - 6}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="Figtree, sans-serif">${fmtShort(keys.at(-1))}</text>`;
+    if (goal) {
+      s += `<line x1="${PL}" x2="${CW - PR}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      s += `<text x="${CW - PR}" y="${y(goal) - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--muted)" font-family="Figtree, sans-serif">Hedef ${fmtKg(goal)}</text>`;
+    }
+    bodyPts = keys.map((k, i) => ({ k, x: x(ts[i]), y: y(E[k].w), w: E[k].w, waist: E[k].waist }));
+    const line = bodyPts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    s += `<path d="${line} L${bodyPts.at(-1).x} ${CH - PB} L${bodyPts[0].x} ${CH - PB} Z" fill="var(--accent)" opacity=".1"/>`;
+    s += `<path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<line id="cross" x1="0" x2="0" y1="${PT}" y2="${CH - PB}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+    bodyPts.forEach((p, i) => { const end = i === bodyPts.length - 1; s += `<circle cx="${p.x}" cy="${p.y}" r="${end ? 5.5 : 4}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`; });
+    const lp = bodyPts.at(-1);
+    s += `<text x="${Math.min(lp.x, CW - PR)}" y="${Math.max(11, lp.y - 10)}" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--ink)" font-family="Figtree, sans-serif">${fmtKg(lp.w)} kg</text>`;
+    s += `<rect x="0" y="0" width="${CW}" height="${CH}" fill="transparent"/></svg><div class="ctip" id="ctip" hidden></div>`;
+    $('#bodyChart').innerHTML = s;
+  }
+  // list (doubles as the table view of the chart)
+  const rev = keys.slice().reverse().slice(0, 8);
+  $('#bodyList').innerHTML = rev.map(k => {
+    const i = keys.indexOf(k), prev = i > 0 ? E[keys[i - 1]].w : null, e = E[k];
+    const d = prev == null ? null : +(e.w - prev).toFixed(1);
+    const delKey = 'b:' + k;
+    return `<div class="brow"><div><b>${fmtKg(e.w)} kg</b>${Number(e.waist) > 0 ? ` · bel ${e.waist} cm` : ''}<div class="d">${parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+      <span class="${d != null && d < 0 ? 'delta-down' : 'delta-up'} num">${d == null ? 'ilk' : signed(d, 'kg')}</span>
+      <button class="del ${armedDel === delKey ? 'armed' : ''}" data-bdel="${k}">${armedDel === delKey ? 'Emin misin?' : 'Sil'}</button></div>`;
+  }).join('');
+}
+function chartHover(e) {
+  const svg = $('#bodyChart svg'), tip = $('#ctip'); if (!svg || !tip || !bodyPts.length) return;
+  const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * CW;
+  let p = bodyPts[0]; for (const q of bodyPts) if (Math.abs(q.x - vx) < Math.abs(p.x - vx)) p = q;
+  const cross = svg.querySelector('#cross'); cross.setAttribute('x1', p.x); cross.setAttribute('x2', p.x); cross.setAttribute('visibility', 'visible');
+  tip.hidden = false;
+  tip.innerHTML = `${fmtKg(p.w)} kg <span>· ${fmtShort(p.k)}${Number(p.waist) > 0 ? ` · bel ${p.waist} cm` : ''}</span>`;
+  const px = p.x / CW * r.width, half = tip.offsetWidth / 2;
+  tip.style.left = Math.max(half, Math.min(r.width - half, px)) + 'px';
+  tip.style.top = Math.max(0, p.y / CH * r.height - 40) + 'px';
+}
+function chartLeave() { const svg = $('#bodyChart svg'); svg?.querySelector('#cross')?.setAttribute('visibility', 'hidden'); const t = $('#ctip'); if (t) t.hidden = true; }
+$('#bodyChart').addEventListener('pointermove', chartHover);
+$('#bodyChart').addEventListener('pointerdown', chartHover);
+$('#bodyChart').addEventListener('pointerleave', chartLeave);
+
+function renderRoutine() {
+  const n = active().length;
+  $('#routineCount').textContent = `${n} görev seçili`;
+  $('#routineList').innerHTML = Object.entries(CATS).map(([c, label]) => {
+    const items = state.tasks.map(view).filter(t => t.cat === c);
+    if (!items.length) return '';
+    return `<div class="group"><h3><span class="cat-dot cat-${c}"></span>${label}</h3>${items.map(t => `
+      <div class="rrow"><span class="t-main"><span class="t-name">${esc(t.name)}</span><span class="t-target">${esc(t.target || '')}${t.target ? ' · ' : ''}${Number(t.xp) || 0} XP${t.custom ? ' · senin görevin' : ''}${t.pr && t.pr.ladder.length > 1 ? ' · basamak ' + (t.pr.st + 1) + '/' + t.pr.ladder.length : ''}</span>${t.tip ? `<span class="t-tip">${esc(t.tip)}</span>` : ''}</span>
+      ${t.custom ? `<button class="del ${armedDel === t.id ? 'armed' : ''}" data-del="${esc(t.id)}">${armedDel === t.id ? 'Emin misin?' : 'Sil'}</button>` : ''}
+      <label class="switch"><input type="checkbox" id="sw-${esc(t.id)}" data-toggle="${esc(t.id)}" ${t.active ? 'checked' : ''} aria-label="${esc(t.name)} rutinde"><span class="tr"></span></label></div>`).join('')}</div>`;
+  }).join('');
+  $('#threshold').value = String(state.settings.threshold);
+  $('#diffSel').value = String(diffLevel());
+  $('#diffDesc').textContent = DIFFS[diffLevel() - 1].desc;
+  $('#soundToggle').checked = !!state.settings.sound;
+  $('#resetBtn').textContent = armedReset ? 'Emin misin? Her şey silinecek' : 'Tüm ilerlemeyi sıfırla';
+  $('#resetBtn').className = armedReset ? 'btn danger' : 'btn ghost';
+  renderSync();
+}
+function renderSync() {
+  const el = $('#syncNote'); if (!el) return;
+  const map = {
+    local: ['', 'Bu cihazda kaydediliyor'],
+    connecting: ['warn', 'Hesabına bağlanıyor…'],
+    slow: ['warn', 'Hesaba ulaşılamadı. Bu cihazda kaydediliyor, bağlantı gelince eşitlenecek.'],
+    synced: ['ok', 'Hesabına kaydedildi. Başka cihazda da aynı ilerleme.'],
+    error: ['warn', 'Hesaba kaydedilemedi. İlerleme bu cihazda duruyor.'],
+  };
+  const [c, txt] = map[syncStatus] || map.local;
+  el.className = 'sync ' + c; el.querySelector('span').textContent = txt;
+}
+function renderAll() {
+  progCache = null;
+  const st = stats();
+  renderToday(st); renderHero(st); renderCal(st); renderBody(); renderRoutine(); if (typeof renderBackup === 'function') renderBackup();
+  if (state.settings.level && $('#onbModal')) $('#modalRoot').innerHTML = '';
+  return st;
+}
+function showTab(name) {
+  tab = name;
+  for (const v of ['today', 'hero', 'cal', 'routine']) $('#view-' + v).hidden = v !== name;
+  document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'));
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- feedback ---------- */
+function toast(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  const box = $('#toasts'); box.appendChild(el); setTimeout(() => el.remove(), 2800);
+  while (box.children.length > 3) box.firstElementChild.remove();
+}
+function bounceHeroes() {
+  document.querySelectorAll('#miniHero svg, #bigHero svg').forEach(s => { s.classList.remove('bounce'); void s.getBoundingClientRect(); s.classList.add('bounce'); });
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'); cv.hidden = false;
+  const ctx = cv.getContext('2d'), W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
+  const cs = getComputedStyle(document.documentElement);
+  const cols = ['--accent', '--gold', '--ember', '--ok', '--frost'].map(v => cs.getPropertyValue(v).trim() || '#F0C24B');
+  const P = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 22 * devicePixelRatio, vy: (-Math.random() * 20 - 8) * devicePixelRatio, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function frame(now) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of P) { p.vy += .55 * devicePixelRatio; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2 * devicePixelRatio, p.r * devicePixelRatio); ctx.restore(); }
+    if (now - t0 < 2200) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+  })(t0);
+}
+function levelModal(st, tierUp) {
+  const t = tierOf(st.level);
+  $('#modalRoot').innerHTML = `<div class="modal" id="lvModal" role="dialog" aria-modal="true" aria-labelledby="lvTitle"><div class="modal-card">
+    <div class="stage-sm">${heroSVG(st.level, 'happy')}</div>
+    <span class="eyebrow">Seviye atladın</span><h2 id="lvTitle">Seviye ${st.level}</h2>
+    <p>${tierUp ? `${esc(state.heroName)} artık bir <b>${TIERS[t]}</b>! Yeni teçhizat: ${TIER_GEAR[t]}.` : `${esc(state.heroName)} güçleniyor. Sonraki seviye için ${st.need} XP.`}</p>
+    <button class="btn primary" id="lvClose" style="margin-top:6px;min-width:140px">Devam</button></div></div>`;
+  $('#lvClose').focus();
+}
+
+/* ---------- actions ---------- */
+function afterChange(before) {
+  save();
+  const st = renderAll();
+  const newBadges = BADGES.filter(b => b.test(st) && !state.badgesSeen.includes(b.id));
+  if (newBadges.length) {
+    state.badgesSeen.push(...newBadges.map(b => b.id)); save();
+    setTimeout(() => { sfx.badge(); newBadges.forEach(b => toast(`Yeni rozet: ${b.name}`)); }, st.level > before.level ? 900 : 250);
+  }
+  if (st.level > before.level) {
+    setTimeout(() => { sfx.level(); confetti(); levelModal(st, tierOf(st.level) > tierOf(before.level)); }, 200);
+  }
+  return st;
+}
+function toggleTask(id, el) {
+  const before = stats();
+  const h = dayRec(TODAY, true), raw = state.tasks.find(t => t.id === id); if (!raw) return; const task = view(raw);
+  const wasPerfect = isPerfect(TODAY);
+  if (h.done[id]) { delete h.done[id]; sfx.untick(); }
+  else {
+    h.done[id] = { xp: Number(task.xp) || 0, cat: task.cat, h: new Date().getHours(), amt: task.pr ? task.pr.v : null, st: task.pr ? task.pr.st : null };
+    const nx = task.pr && nextOf(task.pr);
+    if (nx && nx.st > task.pr.st) setTimeout(() => toast('Terfi! Sonraki idmanda: ' + task.pr.ladder[nx.st][0]), 400);
+    const t = totalOf(TODAY); sfx.tick(t ? doneOf(TODAY) / t : 1);
+    if (el) { const f = document.createElement('span'); f.className = 'float-xp'; f.textContent = `+${task.xp} XP`; el.appendChild(f); }
+  }
+  afterChange(before);
+  bounceHeroes();
+  if (!wasPerfect && isPerfect(TODAY)) { setTimeout(() => { sfx.perfect(); confetti(); toast(`Kusursuz gün! +${PERFECT_BONUS} bonus XP`); }, 150); }
+  else if (!wasQualified && qualifies(TODAY)) { const s = stats(); setTimeout(() => toast(`Seri devam ediyor: ${s.cur} gün`), 150); }
+}
+let wasQualified = false;
+function setFreeze(k, on) {
+  const before = stats();
+  const h = dayRec(k, true); h.frozen = on;
+  if (on) { if (k !== TODAY) h.total = h.total || 0; sfx.freeze(); toast(k === TODAY ? 'İzin günü aktif. Dinlen, seri bekliyor.' : 'Seri kurtarıldı!'); }
+  afterChange(before);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const tb = e.target.closest('.nav button'); if (tb) { showTab(tb.dataset.tab); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { showTab(go.dataset.go); if (go.dataset.scroll) { $('#' + go.dataset.scroll).scrollIntoView({ block: 'start' }); $('#bW').focus({ preventScroll: true }); } return; }
+  if (e.target.closest('#bodyNo')) { state.bodyNudgeOff = weekStart(TODAY); save(); renderAll(); return; }
+  const bdel = e.target.closest('[data-bdel]');
+  if (bdel) {
+    const k = bdel.dataset.bdel, key = 'b:' + k;
+    if (armedDel !== key) { armedDel = key; renderBody(); setTimeout(() => { if (armedDel === key) { armedDel = null; renderBody(); } }, 3500); return; }
+    armedDel = null; const before = stats(); delete state.body.entries[k]; afterChange(before); toast('Ölçüm silindi'); return;
+  }
+  const task = e.target.closest('.task'); if (task) { wasQualified = qualifies(TODAY); toggleTask(task.dataset.id, task); return; }
+  const ms = e.target.closest('[data-miss]');
+  if (ms) {
+    const id = ms.dataset.miss, rec = state.history[TODAY]?.done[id], raw = state.tasks.find(t => t.id === id); if (!rec || !raw) return;
+    const before = stats(), full = Number(view(raw).xp) || 0;
+    if (rec.miss) { delete rec.miss; rec.xp = full; } else { rec.miss = true; rec.xp = Math.round(full / 2); toast('Sorun değil, çaba sayılır. Hedef bir sonraki idmanda aynı kalacak.'); }
+    afterChange(before); return;
+  }
+  const df = e.target.closest('[data-diff]'); if (df) { setDifficulty(Number(df.dataset.diff)); return; }
+  if (e.target.closest('#nudgeNo')) { state.diffNudgeOff = addDays(TODAY, 7); save(); renderAll(); return; }
+  if (e.target.closest('#freezeBtn')) { setFreeze(TODAY, true); return; }
+  if (e.target.closest('#unfreezeBtn')) { setFreeze(TODAY, false); return; }
+  if (e.target.closest('#rescueBtn')) { setFreeze(addDays(TODAY, -1), true); return; }
+  if (e.target.closest('#rescueNo')) { state.dismissRescue = { [addDays(TODAY, -1)]: true }; save(); renderAll(); return; }
+  if (e.target.closest('#lvClose') || e.target.id === 'lvModal') { $('#modalRoot').innerHTML = ''; return; }
+  const bd = e.target.closest('[data-badge]');
+  if (bd) { const b = BADGES.find(x => x.id === bd.dataset.badge), ok = b.test(stats()); $('#badgeDetail').innerHTML = `<b>${esc(b.name)}</b> · ${ok ? 'Kazanıldı' : 'Kilitli'}<br><span style="color:var(--muted)">${esc(b.desc)}</span>`; return; }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const id = del.dataset.del;
+    if (armedDel !== id) { armedDel = id; renderRoutine(); setTimeout(() => { if (armedDel === id) { armedDel = null; renderRoutine(); } }, 3500); return; }
+    armedDel = null; const before = stats();
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    if (state.history[TODAY]) delete state.history[TODAY].done[id];
+    afterChange(before); toast('Görev silindi'); return;
+  }
+  if (e.target.closest('#calPrev')) { const [y, m] = calMonth.split('-').map(Number); const d = new Date(y, m - 2, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; renderCal(stats()); return; }
+  if (e.target.closest('#calNext')) { const [y, m] = calMonth.split('-').map(Number); const d = new Date(y, m, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; renderCal(stats()); return; }
+  if (e.target.closest('#resetBtn')) {
+    if (!armedReset) { armedReset = true; renderRoutine(); setTimeout(() => { armedReset = false; renderRoutine(); }, 4000); return; }
+    armedReset = false; const keepSound = state.settings.sound;
+    state = defaultState(); state.settings.sound = keepSound; save(); renderAll(); toast('Her şey sıfırlandı. Yeni bir başlangıç!'); showTab('today'); onboarding();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#lvModal')) $('#modalRoot').innerHTML = ''; });
+document.addEventListener('change', e => {
+  const tg = e.target.closest('[data-toggle]');
+  if (tg) {
+    const before = stats(), t = state.tasks.find(x => x.id === tg.dataset.toggle); if (!t) return;
+    t.active = tg.checked;
+    if (!t.active && state.history[TODAY]) delete state.history[TODAY].done[t.id];
+    afterChange(before); return;
+  }
+  if (e.target.id === 'goalW') {
+    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    state.body.goal = v >= 30 && v <= 300 ? Math.round(v * 10) / 10 : null;
+    save(); renderAll(); if (state.body.goal) toast(`Hedef: ${fmtKg(state.body.goal)} kg`); return;
+  }
+  if (e.target.id === 'diffSel') { setDifficulty(Number(e.target.value)); return; }
+  if (e.target.id === 'threshold') { const before = stats(); state.settings.threshold = Number(e.target.value); afterChange(before); return; }
+  if (e.target.id === 'soundToggle') { state.settings.sound = e.target.checked; save(); if (state.settings.sound) sfx.tick(.5); return; }
+  if (e.target.id === 'heroName') { state.heroName = e.target.value.trim().slice(0, 24) || 'Kahraman'; e.target.value = state.heroName; save(); renderAll(); }
+});
+/* ---------- backup: export & import ---------- */
+let dlApi = null, pendingImport = null;
+try { window.claude?.use?.('downloads').then(d => { dlApi = d; }).catch(() => {}); } catch (e) {}
+function backupText() {
+  return JSON.stringify({ app: 'hareket', v: 1, exportedAt: new Date().toISOString(), state }, null, 1);
+}
+function markExported() { state.lastExport = TODAY; save(); renderBackup(); }
+function renderBackup() {
+  $('#lastExport').textContent = state.lastExport ? `Son yedek: ${parseKey(state.lastExport).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}.` : 'Henüz yedek almadın.';
+  if (!pendingImport) { $('#importBox').innerHTML = ''; return; }
+  const s = pendingImport.state, days = Object.keys(s.history).length, bodies = Object.keys(s.body.entries).length;
+  $('#importBox').innerHTML = `<div class="confirm"><b>Bu yedek yüklensin mi?</b>
+    <ul><li>${pendingImport.when ? 'Alındığı tarih: ' + esc(pendingImport.when) : 'Tarih bilgisi yok'}</li><li>${days} günlük geçmiş, ${bodies} kilo ölçümü</li><li>Kahraman: ${esc(s.heroName)}</li></ul>
+    <span>Bu cihazdaki şu anki ilerlemenin yerine geçer. Emin değilsen önce mevcut hâlinin yedeğini indir.</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="importYes" type="button">Yükle ve değiştir</button><button class="btn ghost" id="importNo" type="button">Vazgeç</button></div></div>`;
+}
+function readBackup(text) {
+  let obj; try { obj = JSON.parse(String(text).trim()); } catch (e) { toast('Bu bir Hareket yedeği değil: metin okunamadı'); return; }
+  const raw = obj && obj.app === 'hareket' && obj.state ? obj.state : (obj && obj.history && obj.tasks ? obj : null);
+  if (!raw) { toast('Bu dosya bir Hareket yedeği değil'); return; }
+  pendingImport = { state: normalize(raw), when: obj.exportedAt ? new Date(obj.exportedAt).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) : '' };
+  renderBackup(); $('#importBox').scrollIntoView({ block: 'nearest' });
+}
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => readBackup(r.result); r.onerror = () => toast('Dosya okunamadı'); r.readAsText(f);
+  e.target.value = '';
+});
+document.addEventListener('click', async e => {
+  if (e.target.closest('#exportBtn')) {
+    const text = backupText(), filename = `hareket-yedek-${TODAY}.json`;
+    if (dlApi) {
+      try { await dlApi.save({ filename, data: new Blob([text], { type: 'application/json' }) }); markExported(); toast('Yedek kaydedildi'); }
+      catch (err) { if (err && err.code === 'declined') return; toast('İndirilemedi. "Metin olarak kopyala" ile yedek alabilirsin.'); }
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); markExported(); toast('Yedek indirildi');
+    } catch (err) { toast('İndirilemedi. "Metin olarak kopyala" ile yedek alabilirsin.'); }
+    return;
+  }
+  if (e.target.closest('#copyBtn')) {
+    const text = backupText();
+    try { await navigator.clipboard.writeText(text); markExported(); toast('Yedek panoya kopyalandı. Notlarına ya da kendine mesaj olarak yapıştır.'); }
+    catch (err) {
+      $('#importBox').innerHTML = `<div class="field"><label for="exportText">Bu metni seçip kopyala</label><textarea id="exportText" rows="5" readonly></textarea></div>`;
+      const ta = $('#exportText'); ta.value = text; ta.focus(); ta.select(); markExported();
+    }
+    return;
+  }
+  if (e.target.closest('#importTextBtn')) { const v = $('#importText').value; if (!v.trim()) { toast('Önce yedek metnini yapıştır'); return; } readBackup(v); return; }
+  if (e.target.closest('#importNo')) { pendingImport = null; renderBackup(); return; }
+  if (e.target.closest('#importYes') && pendingImport) {
+    state = pendingImport.state; pendingImport = null; $('#importText').value = '';
+    state.updatedAt = Date.now(); saveLocal(); queueWrite(); progCache = null;
+    renderAll(); renderBackup(); toast('Yedek yüklendi. Kaldığın yerden devam!'); showTab('today');
+  }
+});
+
+$('#bodyForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = $('#bDate').value || TODAY, w = parseFloat(String($('#bW').value).replace(',', '.')), wa = parseFloat(String($('#bWaist').value).replace(',', '.'));
+  if (!(w >= 30 && w <= 300)) { toast('Kiloyu 30 ile 300 arasında gir'); return; }
+  if (d > TODAY) { toast('Gelecek bir tarihe ölçüm girilemez'); return; }
+  const before = stats(), E = state.body.entries, existed = !!E[d];
+  const weekHad = bodyKeys().some(k => weekStart(k) === weekStart(d));
+  E[d] = { w: Math.round(w * 10) / 10 };
+  if (wa >= 40 && wa <= 250) E[d].waist = Math.round(wa * 2) / 2;
+  $('#bW').value = ''; $('#bWaist').value = '';
+  afterChange(before);
+  toast(existed ? 'Ölçüm güncellendi' : weekHad ? 'Ölçüm kaydedildi' : `Ölçüm kaydedildi · +${WEIGH_XP} XP`);
+  if (!weekHad && !existed) bounceHeroes();
+});
+$('#addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#newName').value.trim(); if (!name) return;
+  const before = stats();
+  state.tasks.push({ id: 'c' + Date.now().toString(36), name: name.slice(0, 32), target: $('#newTarget').value.trim().slice(0, 24), cat: $('#newCat').value, xp: Number($('#newXp').value) || 15, custom: true, active: true });
+  $('#newName').value = ''; $('#newTarget').value = '';
+  afterChange(before); toast(`"${name}" rutine eklendi`);
+});
+function checkDay() { const k = keyOf(new Date()); if (k !== TODAY) { TODAY = k; progCache = null; calMonth = k.slice(0, 7); renderAll(); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
+setInterval(checkDay, 60000);
+
+/* ---------- boot ---------- */
+(function boot() {
+  const st = renderAll();
+  // badges already earned before this version shouldn't all pop at once
+  const earned = BADGES.filter(b => b.test(st)).map(b => b.id);
+  if (!state.updatedAt) state.badgesSeen = Array.from(new Set([...state.badgesSeen, ...earned]));
+  showTab('today');
+  if (!state.settings.level) onboarding();
+  initSync();
+})();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+</script>
+</body>
+</html>
