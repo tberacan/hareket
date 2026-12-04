@@ -249,6 +249,12 @@ button.day[disabled] { cursor: default; }
 .group h3 { font-size: 15px; display: flex; align-items: center; }
 .rrow { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
 .rrow .t-main { flex: 1; }
+.rwrap { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); }
+.rwrap .rrow { box-shadow: none; background: none; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0 12px 12px; }
+.days button { min-height: 40px; border: 1.5px solid var(--line, var(--surface-2)); background: var(--surface); color: var(--muted); border-radius: 10px; font: 700 12.5px/1 inherit; font-family: inherit; cursor: pointer; padding: 0; }
+.days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+.rest-line { font-size: 13.5px; color: var(--muted); margin: 4px 2px 0; }
 .switch { position: relative; width: 46px; height: 28px; flex: none; }
 .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
 .switch .tr { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: background .2s; }
@@ -502,29 +508,35 @@ const POOL = [
   { id: 'duvar', cat: 'guc', xp: 15, start: [[0, 15], [0, 30], [1, 45]], ladder: [
     ['Duvar oturuşu', 15, '3 × {n} saniye', 5, 60, 'Dizleri rahat bir açıda bük, sırt duvarda.'],
     ['Derin duvar oturuşu', 30, '3 × {n} saniye', 5, 90, 'Uyluklar yere paralel.']] },
-  { id: 'jack', cat: 'kardiyo', xp: 10, start: [[0, 16], [1, 40], [1, 70]], ladder: [
+  { id: 'jack', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 10, start: [[0, 16], [1, 40], [1, 70]], ladder: [
     ['Zıplamasız jack', 16, '{n} tekrar', 2, 40, 'Zıplamadan yana adım at, kollarını yukarı kaldır.'],
     ['Jumping jack', 30, '{n} tekrar', 5, 100, 'Ayak uçlarına yumuşak bas.']] },
-  { id: 'yuruyus', cat: 'kardiyo', xp: 20, start: [[0, 10], [1, 30], [1, 45]], ladder: [
-    ['Yürüyüş', 10, '{n} dakika', 1, 30, 'Konuşabileceğin bir tempo yeterli.'],
-    ['Tempolu yürüyüş', 25, '{n} dakika', 1, 60, 'Hafif nefes nefese kalacağın tempo.']] },
-  { id: 'adim', cat: 'kardiyo', xp: 20, start: [[0, 4000], [0, 8000], [0, 12000]], ladder: [
-    ['Adım hedefi', 4000, '{n} adım', 250, 15000, 'Telefonun adım sayacı yeterli.']] },
-  { id: 'kosu', cat: 'kardiyo', xp: 30, start: [[0, 12], [1, 15], [2, 25]], ladder: [
+  { id: 'yuruyus', cat: 'kardiyo', xp: 20, every: 3, start: [[0, 10], [1, 30], [1, 45]], ladder: [
+    ['Yürüyüş', 10, '{n} dakika', 2, 30, 'Konuşabileceğin bir tempo yeterli.'],
+    ['Tempolu yürüyüş', 25, '{n} dakika', 2, 60, 'Hafif nefes nefese kalacağın tempo.']] },
+  { id: 'adim', cat: 'kardiyo', xp: 20, every: 6, start: [[0, 4000], [0, 7000], [0, 9000]], ladder: [
+    ['Adım hedefi', 4000, '{n} adım', 500, 10000, 'Telefonun adım sayacı yeterli.']] },
+  { id: 'kosu', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 30, start: [[0, 12], [1, 15], [2, 25]], ladder: [
     ['Yürü-koş (1 dk koş, 2 dk yürü)', 12, '{n} dakika', 1, 30, 'Çok hafif koş. Diz ağrırsa sadece yürü.'],
     ['Yürü-koş (2 dk koş, 1 dk yürü)', 15, '{n} dakika', 1, 30, 'Koşarken konuşabilmelisin.'],
     ['Kesintisiz koşu', 10, '{n} dakika', 1, 45, 'Rahat tempo, yürümeye geçmeden.']] },
-  { id: 'ip', cat: 'kardiyo', xp: 25, start: [[0, 2], [1, 6], [1, 12]], ladder: [
+  { id: 'ip', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 25, start: [[0, 2], [1, 6], [1, 12]], ladder: [
     ['Hayali ip', 2, '{n} dakika', 1, 8, 'Zıplamadan yerinde say, kollar ip çeviriyormuş gibi dönsün.'],
     ['İp atlama', 3, '{n} dakika', 1, 15, '1 dakika atla, 30 saniye dinlen.']] },
-  { id: 'merdiven', cat: 'kardiyo', xp: 15, start: [[0, 2], [0, 8], [1, 10]], ladder: [
+  { id: 'merdiven', cat: 'kardiyo', xp: 15, every: 2, start: [[0, 2], [0, 8], [1, 10]], ladder: [
     ['Merdiven çıkma', 2, '{n} kat', 1, 15, 'Tırabzana tutun, acele etme.'],
     ['Merdiven (ikişer basamak)', 5, '{n} kat', 1, 20, 'Bir basamak atlayarak çık.']] },
-  { id: 'bisiklet', cat: 'kardiyo', xp: 25, start: [[0, 10], [0, 25], [0, 40]], ladder: [
+  { id: 'bisiklet', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 25, start: [[0, 10], [0, 25], [0, 40]], ladder: [
     ['Bisiklet', 10, '{n} dakika', 2, 90, 'Eklem dostu; düz yolda başla, sonra yokuş ekle.']] },
-  { id: 'esneme', cat: 'esneklik', xp: 10, start: [[0, 5], [0, 8], [0, 12]], ladder: [
+  { id: 'esneme', cat: 'esneklik', xp: 10, every: 6, start: [[0, 5], [0, 8], [0, 12]], ladder: [
     ['Esneme', 5, '{n} dakika', 1, 15, 'Acıtmadan, sadece gerginlik hissedene kadar.']] },
 ];
+/* Weekly plan: strength on Mon/Wed/Fri (muscles need a day to recover), impact cardio on Tue/Thu/Sat,
+   walking, steps and stretching every day. Days are 0 = Monday … 6 = Sunday. */
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6], DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+for (const p of POOL) { if (p.cat === 'guc') { p.every = p.every || 2; p.days = p.days || [0, 2, 4]; } p.every = p.every || 1; p.days = p.days || ALL_DAYS; }
+const dowOf = k => (parseKey(k).getDay() + 6) % 7;
+const daysText = d => d.length === 7 ? 'her gün' : d.map(i => DAY_SHORT[i]).join(' · ');
 const DIFFS = [
   { n: 1, name: 'Başlangıç', desc: 'Yeni başlıyorum ya da kilom fazla. Duvar şınavı gibi en kolay basamaktan, zıplamasız başla.' },
   { n: 2, name: 'Orta', desc: 'Haftada birkaç gün hareket ediyorum. Diz üstü şınav gibi orta basamaklardan başla.' },
@@ -539,38 +551,57 @@ function progress() {
   const keys = Object.keys(state.history).sort(), since = state.settings.levelSince || '', L = diffLevel();
   const out = {};
   for (const t of state.tasks) {
-    let ladder, st, v, st0;
+    let ladder, st, v, st0, every = 1;
     if (t.custom) {
       const m = /^(\d+)\s*(.*)$/.exec(String(t.target || '').trim()); if (!m) continue;
       const b = Number(m[1]); if (!b) continue;
       ladder = [[t.name, b, '{n}' + (m[2] ? ' ' + m[2] : ''), b >= 1000 ? 250 : b >= 60 ? 5 : 1, b * 3, '']]; st = 0; v = b;
     } else {
       const p = POOL.find(x => x.id === t.id); if (!p) continue;
-      ladder = p.ladder; [st, v] = (since && state.levelBase[t.id]) || p.start[L - 1];
+      ladder = p.ladder; [st, v] = (since && state.levelBase[t.id]) || p.start[L - 1]; every = p.every;
     }
     st0 = st;
-    let fails = 0, trend = 'start';
+    let fails = 0, succ = 0, trend = 'start', last = '';
+    /* After a long break the body has lost some of its gains: 7–13 days off → about 20% lighter,
+       14+ days → back to the previous stage (at the level that was already mastered). */
+    const comeback = k => {
+      if (!last) return;
+      const gap = Math.round((parseKey(k) - parseKey(last)) / 864e5); if (gap < 7) return;
+      const S = ladder[st]; succ = 0; fails = 0; trend = 'comeback';
+      if (gap >= 14 && st > 0) { st--; v = ladder[st][4]; }
+      else if (gap >= 14) v = S[1];
+      else v = Math.max(S[1], Math.round(v * 0.8 / S[3]) * S[3]);
+    };
     for (const k of keys) {
       if (k >= TODAY) break;
       if (!t.custom && k < since) continue;
       const h = state.history[k]; if (h.frozen) continue;
-      const e = h.done[t.id], S = ladder[st];
+      const e = h.done[t.id];
+      if (e) { comeback(k); last = k; }
+      const S = ladder[st];
       if (e && !e.miss) {
         fails = 0;
-        if (v < S[4]) { v = Math.min(S[4], v + S[3]); trend = 'up'; }
-        else if (st < ladder.length - 1) { st++; v = ladder[st][1]; trend = 'promo'; }
-        else trend = 'max';
+        // one step every `every` successful sessions (strength: every 2nd, walking: every 3rd…)
+        if (++succ < every) trend = 'hold';
+        else {
+          succ = 0;
+          if (v < S[4]) { v = Math.min(S[4], v + S[3]); trend = 'up'; }
+          else if (st < ladder.length - 1) { st++; v = ladder[st][1]; trend = 'promo'; }
+          else trend = 'max';
+        }
       } else if ((e && e.miss) || (Array.isArray(h.ids) && h.ids.includes(t.id) && Object.keys(h.done).length)) {
         fails++; trend = 'retry';
-        if (fails >= 3) { fails = 0; trend = 'deload'; v = Math.max(S[1], v - Math.max(S[3], Math.round(v * 0.1 / S[3]) * S[3])); }
+        if (fails >= 3) { fails = 0; succ = 0; trend = 'deload'; v = Math.max(S[1], v - Math.max(S[3], Math.round(v * 0.1 / S[3]) * S[3])); }
       }
     }
-    out[t.id] = { st, st0, v, ladder, trend, fails };
+    comeback(TODAY);
+    out[t.id] = { st, st0, v, ladder, trend, fails, succ, every };
   }
   return (progCache = out);
 }
 function nextOf(pr) {
   const S = pr.ladder[pr.st];
+  if ((pr.succ || 0) + 1 < (pr.every || 1)) return { st: pr.st, v: pr.v, same: true };
   if (pr.v < S[4]) return { st: pr.st, v: Math.min(S[4], pr.v + S[3]) };
   if (pr.st < pr.ladder.length - 1) return { st: pr.st + 1, v: pr.ladder[pr.st + 1][1] };
   return null;
@@ -665,7 +696,7 @@ const LS_KEY = 'hareket.v1';
 function defaultState() {
   return {
     v: 1, heroName: 'Kahraman',
-    tasks: POOL.map(t => ({ id: t.id, cat: t.cat, xp: t.xp, custom: false, active: DEFAULT_ACTIVE.includes(t.id) })),
+    tasks: POOL.map(t => ({ id: t.id, cat: t.cat, xp: t.xp, custom: false, active: DEFAULT_ACTIVE.includes(t.id), days: t.days.slice() })),
     history: {}, settings: { sound: true, threshold: 70, level: 0, levelSince: '' }, badgesSeen: [], updatedAt: 0, diffNudgeOff: '', bodyNudgeOff: '', backupNudgeOff: '', lastExport: '', dismissRescue: {}, levelBase: {},
     body: { entries: {}, goal: null },
   };
@@ -677,6 +708,7 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const num = (v, lo, hi, dflt) => { const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN; return Number.isFinite(n) && n >= lo && n <= hi ? n : dflt; };
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+const daysOr = (v, dflt) => { const a = Array.isArray(v) ? [...new Set(v.filter(x => Number.isInteger(x) && x >= 0 && x <= 6))].sort() : null; return a && a.length ? a : dflt.slice(); };
 const keyOr = v => typeof v === 'string' && KEY_RE.test(v) ? v : '';
 function normalize(s) {
   const d = defaultState();
@@ -693,12 +725,12 @@ function normalize(s) {
       if (!isObj(t) || typeof t.id !== 'string' || !ID_RE.test(t.id) || d.tasks.some(x => x.id === t.id)) continue;
       if (t.custom) {
         const name = str(t.name, 32).trim(); if (!name) continue;
-        d.tasks.push({ id: t.id, name, target: str(t.target, 24).trim(), cat: own(CATS, t.cat) ? t.cat : 'guc', xp: Math.round(num(t.xp, 0, 100, 15)), custom: true, active: !!t.active });
+        d.tasks.push({ id: t.id, name, target: str(t.target, 24).trim(), cat: own(CATS, t.cat) ? t.cat : 'guc', xp: Math.round(num(t.xp, 0, 100, 15)), custom: true, active: !!t.active, days: daysOr(t.days, ALL_DAYS) });
       } else {
-        const p = POOL.find(x => x.id === t.id); if (p) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: !!t.active });
+        const p = POOL.find(x => x.id === t.id); if (p) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: !!t.active, days: daysOr(t.days, p.days) });
       }
     }
-    for (const p of POOL) if (!d.tasks.some(t => t.id === p.id)) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: false });
+    for (const p of POOL) if (!d.tasks.some(t => t.id === p.id)) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: false, days: p.days.slice() });
   }
   if (isObj(s.levelBase)) for (const id of Object.keys(s.levelBase)) {
     const p = POOL.find(x => x.id === id), b = s.levelBase[id]; if (!p || !Array.isArray(b)) continue;
@@ -749,16 +781,24 @@ let docRef = null;
 const CLOUD = !!(window.claude && typeof window.claude.use === 'function'); // inside Claude: synced to the account
 let state = loadLocal();
 
-const active = () => state.tasks.filter(t => t.active).map(view);
+const onDay = (t, k) => !t.days || t.days.includes(dowOf(k));
+const active = () => state.tasks.filter(t => t.active && onDay(t, TODAY)).map(view);
+const restingToday = () => state.tasks.filter(t => t.active && !onDay(t, TODAY)).map(view);
+const plannedOn = k => state.tasks.filter(t => t.active && onDay(t, k)).length;
 function dayRec(k, create) {
   if (!state.history[k] && create) state.history[k] = { done: Object.create(null), total: 0, frozen: false, th: state.settings.threshold };
   return state.history[k];
 }
 function totalOf(k) { return k === TODAY ? active().length : (state.history[k]?.total || 0); }
+/* A day with nothing planned (e.g. Sunday, or Tuesday with only strength tasks) is a rest day and keeps the streak. */
+const isRestDay = k => k <= TODAY && k >= firstDay() && plannedOn(k) === 0 && state.tasks.some(t => t.active);
+let firstDayCache = '';
+const firstDay = () => firstDayCache || (firstDayCache = Object.keys(state.history).sort()[0] || TODAY);
 function doneOf(k) { const h = state.history[k]; return h ? Object.keys(h.done).length : 0; }
 function qualifies(k) {
-  const h = state.history[k]; if (!h) return false;
-  if (h.frozen) return true;
+  const h = state.history[k];
+  if (h && h.frozen) return true;
+  if (!h || (!h.total && !Object.keys(h.done).length)) return isRestDay(k);
   const th = k === TODAY || !h.th ? state.settings.threshold : h.th;
   const t = totalOf(k); return t > 0 && doneOf(k) / t * 100 >= th - 1e-9;
 }
@@ -796,7 +836,7 @@ function stats() {
 /* ---------- persistence: local + account (db) ---------- */
 let writing = false, again = false, wTimer = null, syncStatus = 'local';
 function save() {
-  progCache = null;
+  progCache = null; firstDayCache = '';
   const h = state.history[TODAY]; if (h) { const a = active(); h.total = a.length; h.ids = a.map(t => t.id); h.th = state.settings.threshold; }
   state.updatedAt = Date.now();
   saveLocal(); queueWrite();
@@ -964,7 +1004,7 @@ function heroSVG(level, mood) {
 function mood(st) {
   const t = totalOf(TODAY), d = doneOf(TODAY);
   if (t > 0 && (d / t * 100 >= state.settings.threshold || state.history[TODAY]?.frozen)) return 'happy';
-  if (d === 0 && st.cur === 0 && Object.keys(state.history).length > 0 && !qualifies(addDays(TODAY, -1))) return 'tired';
+  if (t > 0 && d === 0 && st.cur === 0 && Object.keys(state.history).length > 0 && !qualifies(addDays(TODAY, -1)) && qualifies(addDays(TODAY, -2))) return 'tired';
   return 'normal';
 }
 function medal(b, earned) {
@@ -1021,7 +1061,7 @@ function onboarding() {
   $('#modalRoot').innerHTML = `<div class="modal" id="onbModal" role="dialog" aria-modal="true" aria-labelledby="onbTitle"><div class="modal-card">
     <div class="stage-sm">${heroSVG(1, 'happy')}</div>
     <span class="eyebrow">Hoş geldin</span><h2 id="onbTitle" style="font-size:24px">Nereden başlıyoruz?</h2>
-    <p>Seviye sadece başlangıç noktan. Her başarılı idmanda hedef biraz artar; tavana ulaşınca bir sonraki harekete geçersin (duvar şınavı → diz üstü → şınav).</p>
+    <p>Seviye sadece başlangıç noktan. Kuvvet hareketleri haftada 3 gün (Pzt, Çar, Cum), yürüyüş ve esneme her gün; aradaki günler kasların toparlanması için. Başarılı idmanlarla hedef yavaşça artar, tavana ulaşınca bir sonraki harekete geçersin (duvar şınavı → eğimli → diz üstü → şınav).</p>
     <div class="diff-opts">${DIFFS.map(d => `<button class="diff-opt" data-diff="${d.n}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('')}</div>
     <div class="safety">Kalp, tansiyon ya da eklem sorunun varsa yeni bir programa başlamadan önce doktoruna danış. Hareket sırasında ağrı, göğüste sıkışma ya da baş dönmesi olursa dur.</div>
   </div></div>`;
@@ -1044,6 +1084,7 @@ function renderToday(st) {
   const need = Math.max(0, Math.ceil(t * th / 100 - 1e-9) - d);
   let meta;
   if (h?.frozen) meta = `<b>İzin günü</b><span>Serin korunuyor. Yine de tiklersen XP kazanırsın.</span>`;
+  else if (t === 0 && state.tasks.some(x => x.active)) meta = `<b>Dinlenme günü</b><span>Kasların bugün toparlanıyor. Seri devam ediyor.</span>`;
   else if (t === 0) meta = `<b>Rutin boş</b><span>Rutin sekmesinden görev seç.</span>`;
   else if (d >= t) meta = `<b>Kusursuz gün!</b><span>+${PERFECT_BONUS} bonus XP kazandın.</span>`;
   else if (need === 0) meta = `<b>Seri güvende</b><span>Hepsini bitir, +${PERFECT_BONUS} bonus XP al.</span>`;
@@ -1057,7 +1098,10 @@ function renderToday(st) {
   // rescue yesterday
   const y = addDays(TODAY, -1), yy = addDays(TODAY, -2);
   let banners = '';
-  if (!qualifies(y) && qualifies(yy) && canFreeze(y) && !state.dismissRescue?.[y]) {
+  const lastActive = Object.keys(state.history).filter(k => k < TODAY && Object.keys(state.history[k].done).length).sort().pop();
+  const away = lastActive ? Math.round((parseKey(TODAY) - parseKey(lastActive)) / 864e5) : 0;
+  if (away >= 7 && !d) banners += `<div class="banner"><p><b>Tekrar hoş geldin!</b> ${away} gün ara verdin, sorun değil. Hedeflerini biraz hafiflettik; bugün rahat bir tempoyla başla, kısa sürede eski yerine dönersin.</p></div>`;
+  if (!banners && !qualifies(y) && qualifies(yy) && canFreeze(y) && !state.dismissRescue?.[y]) {
     let prev = 0; for (let k = yy; qualifies(k); k = addDays(k, -1)) prev++;
     banners += `<div class="banner"><p><b>Dün hedefi tutturamadın.</b> ${prev} günlük serin bozulmak üzere. Bu haftaki izin hakkını dün için kullanıp seriyi kurtarabilirsin.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn frost" id="rescueBtn">Seriyi kurtar</button><button class="btn ghost" id="rescueNo">Gerek yok</button></div></div>`;
@@ -1077,27 +1121,31 @@ function renderToday(st) {
   $('#rescue').innerHTML = banners;
 
   $('#taskHint').textContent = t ? `${DIFFS[lvNow - 1].name} · %${Math.round(pct * 100)} tamam` : '';
-  if (!t) { $('#tasks').innerHTML = `<div class="empty">Bugün için görev yok. <button class="btn primary" data-go="routine" style="margin-top:10px">Rutinini kur</button></div>`; }
+  const resting = restingToday();
+  const restLine = resting.length ? `<p class="rest-line"><b>Bugün dinleniyor:</b> ${resting.map(x => esc(x.name)).join(', ')}. Sıradaki günleri Rutin sekmesinde.</p>` : '';
+  if (!t && resting.length) { $('#tasks').innerHTML = `<div class="empty"><b>Bugün dinlenme günü.</b> Programında bugün görev yok; serin bozulmaz. İstersen kısa bir yürüyüş yap.</div>${restLine}`; }
+  else if (!t) { $('#tasks').innerHTML = `<div class="empty">Bugün için görev yok. <button class="btn primary" data-go="routine" style="margin-top:10px">Rutinini kur</button></div>`; }
   else {
     $('#tasks').innerHTML = list.map(task => {
       const e = h?.done[task.id], on = !!e, pr = task.pr;
       const chip = !pr ? '' : {
         up: '<span class="pchip up">▲ arttı</span>', promo: '<span class="pchip promo">Yeni hareket</span>',
         retry: '<span class="pchip">Tekrar dene</span>', deload: '<span class="pchip">Hafifletildi</span>', max: '<span class="pchip promo">Zirve</span>',
+        comeback: '<span class="pchip">Hoş geldin, hafifletildi</span>',
       }[pr.trend] || '';
       const showTip = task.tip && (lvNow === 1 || (pr && (pr.trend === 'promo' || pr.trend === 'start')));
       let sub = '';
       if (on && e.miss) sub = `<div class="task-sub"><span>Kısmen yapıldı: yarım XP, hedef artmaz.</span><button class="linkbtn" data-miss="${esc(task.id)}">Geri al</button></div>`;
       else if (on && pr) {
         const nx = nextOf(pr);
-        const nTxt = !nx ? 'Zirvedesin, böyle devam.' : nx.st > pr.st ? `Sonraki idman: <b>${esc(pr.ladder[nx.st][0])}</b>, ${esc(fmtN(pr.ladder[nx.st][2], nx.v))}` : `Sonraki idman: <b>${esc(fmtN(pr.ladder[pr.st][2], nx.v))}</b>`;
+        const nTxt = !nx ? 'Zirvedesin, böyle devam.' : nx.same ? `Sonraki idman: <b>aynı hedef</b>. Bir kez daha başarınca artacak.` : nx.st > pr.st ? `Sonraki idman: <b>${esc(pr.ladder[nx.st][0])}</b>, ${esc(fmtN(pr.ladder[nx.st][2], nx.v))}` : `Sonraki idman: <b>${esc(fmtN(pr.ladder[pr.st][2], nx.v))}</b>`;
         sub = `<div class="task-sub"><span>${nTxt}</span><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button></div>`;
       } else if (on) sub = `<div class="task-sub"><span></span><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button></div>`;
       return `<div class="task-wrap${e?.miss ? ' missed' : ''}"><button class="task" data-id="${esc(task.id)}" aria-pressed="${on}">
         <span class="check">${ICON.check}</span>
         <span class="t-main"><span class="t-name">${esc(task.name)}</span><span class="t-target"><span class="cat-dot cat-${esc(task.cat)}"></span>${esc(task.target || CATS[task.cat])}${chip}</span>${showTip ? `<span class="t-tip">${esc(task.tip)}</span>` : ''}</span>
         <span class="xp">+${e?.miss ? e.xp : Number(task.xp) || 0}</span></button>${sub}</div>`;
-    }).join('');
+    }).join('') + restLine;
   }
   // freeze
   if (h?.frozen) {
@@ -1273,15 +1321,15 @@ $('#bodyChart').addEventListener('pointerdown', chartHover);
 $('#bodyChart').addEventListener('pointerleave', chartLeave);
 
 function renderRoutine() {
-  const n = active().length;
-  $('#routineCount').textContent = `${n} görev seçili`;
+  const n = state.tasks.filter(t => t.active).length;
+  $('#routineCount').textContent = `${n} görev seçili · bugün ${active().length}`;
   $('#routineList').innerHTML = Object.entries(CATS).map(([c, label]) => {
     const items = state.tasks.map(view).filter(t => t.cat === c);
     if (!items.length) return '';
     return `<div class="group"><h3><span class="cat-dot cat-${c}"></span>${label}</h3>${items.map(t => `
-      <div class="rrow"><span class="t-main"><span class="t-name">${esc(t.name)}</span><span class="t-target">${esc(t.target || '')}${t.target ? ' · ' : ''}${Number(t.xp) || 0} XP${t.custom ? ' · senin görevin' : ''}${t.pr && t.pr.ladder.length > 1 ? ' · basamak ' + (t.pr.st + 1) + '/' + t.pr.ladder.length : ''}</span>${t.tip ? `<span class="t-tip">${esc(t.tip)}</span>` : ''}</span>
+      <div class="rwrap"><div class="rrow"><span class="t-main"><span class="t-name">${esc(t.name)}</span><span class="t-target">${esc(t.target || '')}${t.target ? ' · ' : ''}${Number(t.xp) || 0} XP${t.custom ? ' · senin görevin' : ''}${t.pr && t.pr.ladder.length > 1 ? ' · basamak ' + (t.pr.st + 1) + '/' + t.pr.ladder.length : ''}</span>${t.tip ? `<span class="t-tip">${esc(t.tip)}</span>` : ''}</span>
       ${t.custom ? `<button class="del ${armedDel === t.id ? 'armed' : ''}" data-del="${esc(t.id)}">${armedDel === t.id ? 'Emin misin?' : 'Sil'}</button>` : ''}
-      <label class="switch"><input type="checkbox" id="sw-${esc(t.id)}" data-toggle="${esc(t.id)}" ${t.active ? 'checked' : ''} aria-label="${esc(t.name)} rutinde"><span class="tr"></span></label></div>`).join('')}</div>`;
+      <label class="switch"><input type="checkbox" id="sw-${esc(t.id)}" data-toggle="${esc(t.id)}" ${t.active ? 'checked' : ''} aria-label="${esc(t.name)} rutinde"><span class="tr"></span></label></div>${t.active ? `<div class="days" role="group" aria-label="${esc(t.name)} hangi günler">${DAY_SHORT.map((dn, i) => `<button type="button" data-day-task="${esc(t.id)}" data-dow="${i}" aria-pressed="${(t.days || ALL_DAYS).includes(i)}">${dn}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
   }).join('');
   $('#threshold').value = String(state.settings.threshold);
   $('#diffSel').value = String(diffLevel());
@@ -1304,7 +1352,7 @@ function renderSync() {
   el.className = 'sync ' + c; el.querySelector('span').textContent = txt;
 }
 function renderAll() {
-  progCache = null;
+  progCache = null; firstDayCache = '';
   const st = stats();
   renderToday(st); renderHero(st); renderCal(st); renderBody(); renderRoutine(); if (typeof renderBackup === 'function') renderBackup();
   if (state.settings.level && $('#onbModal')) $('#modalRoot').innerHTML = '';
@@ -1426,6 +1474,15 @@ document.addEventListener('click', e => {
   if (e.target.closest('#rescueBtn')) { setFreeze(addDays(TODAY, -1), true); return; }
   if (e.target.closest('#rescueNo')) { state.dismissRescue = { [addDays(TODAY, -1)]: true }; save(); renderAll(); return; }
   if (e.target.closest('#lvClose') || e.target.id === 'lvModal') { $('#modalRoot').innerHTML = ''; return; }
+  const dc = e.target.closest('[data-day-task]');
+  if (dc) {
+    const t = state.tasks.find(x => x.id === dc.dataset.dayTask), i = Number(dc.dataset.dow); if (!t) return;
+    const days = new Set(t.days || ALL_DAYS); days.has(i) ? days.delete(i) : days.add(i);
+    if (!days.size) { toast('En az bir gün seçili kalmalı. Görevi kapatmak için anahtarı kullan.'); return; }
+    const before = stats(); t.days = [...days].sort();
+    if (!onDay(t, TODAY) && state.history[TODAY]) delete state.history[TODAY].done[t.id];
+    afterChange(before); return;
+  }
   const bd = e.target.closest('[data-badge]');
   if (bd) { const b = BADGES.find(x => x.id === bd.dataset.badge), ok = hasBadge(b, stats()); $('#badgeDetail').innerHTML = `<b>${esc(b.name)}</b> · ${ok ? 'Kazanıldı' : 'Kilitli'}<br><span style="color:var(--muted)">${esc(b.desc)}</span>`; return; }
   const del = e.target.closest('[data-del]');
@@ -1564,7 +1621,7 @@ $('#addForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#newName').value.trim(); if (!name) return;
   const before = stats();
-  state.tasks.push({ id: 'c' + Date.now().toString(36), name: name.slice(0, 32), target: $('#newTarget').value.trim().slice(0, 24), cat: $('#newCat').value, xp: Number($('#newXp').value) || 15, custom: true, active: true });
+  state.tasks.push({ id: 'c' + Date.now().toString(36), name: name.slice(0, 32), target: $('#newTarget').value.trim().slice(0, 24), cat: $('#newCat').value, xp: Number($('#newXp').value) || 15, custom: true, active: true, days: ALL_DAYS.slice() });
   $('#newName').value = ''; $('#newTarget').value = '';
   afterChange(before); toast(`"${name}" rutine eklendi`);
 });
