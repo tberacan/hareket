@@ -260,6 +260,11 @@ button.day[disabled] { cursor: default; }
 .safety input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--accent); }
 .safety ul { margin: 6px 0 0; padding-left: 18px; }
 .diff-opt:disabled { opacity: .45; cursor: not-allowed; }
+.ytick { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.ytask { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--surface-2); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ytask svg { width: 18px; height: 18px; flex: none; opacity: .25; }
+.ytask[aria-pressed="true"] { border-color: var(--ok); }
+.ytask[aria-pressed="true"] svg { opacity: 1; color: var(--ok); }
 .rest-line { font-size: 13.5px; color: var(--muted); margin: 4px 2px 0; }
 .switch { position: relative; width: 46px; height: 28px; flex: none; }
 .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
@@ -640,7 +645,7 @@ const DEFAULT_ACTIVE = ['isinma', 'sinav', 'squat', 'plank', 'mekik', 'yuruyus',
 const CATS = { guc: 'Güç', kardiyo: 'Kardiyo', esneklik: 'Esneklik' };
 const PERFECT_BONUS = 25;
 const TIERS = ['Çırak', 'Asker', 'Şövalye', 'Şampiyon', 'Efsane'];
-const TIER_AT = [1, 3, 6, 10, 15];
+const TIER_AT = [1, 4, 10, 20, 35];
 const TIER_GEAR = ['tahta kılıç ve keten tunik', 'demir kılıç ve deri zırh', 'çelik zırh, miğfer ve kalkan', 'tüylü miğfer ve pelerin', 'altın zırh, taç ve parlayan kılıç'];
 const QUOTES = [
   'Bugünkü sen, dünkü seni geçmek için burada.',
@@ -653,26 +658,56 @@ const QUOTES = [
   'Seri bir zincir. Bugün bir halka daha ekle.',
   'Zor olan ilk beş dakika. Sonrası senin.',
   'Vücudun, tekrar ettiğin şeye dönüşür.',
-  'Bahane aramak da enerji ister. Onu antrenmana harca.',
+  'Bugün 5 dakika bile sayılır.',
   'Yavaş ilerlemek, hiç ilerlememekten iyidir.',
   'Bugün akan her damla ter, yarınki gücün.',
   'Kendine verdiğin sözü tut. En önemli rakibin sensin.',
   'Hedefin bir kısmı bile sıfırın çok üstünde.',
   'Bir şınav az görünür. Yüz gün sonra bir daha bak.',
   'Kahramanlar doğmaz; her gün yeniden seçilir.',
-  'Disiplin, canın istemediğinde de yapabilmektir.',
-  'Plankta bir dakika uzun gelir. Pişmanlık daha uzun sürer.',
+  'Alışkanlık, kendine her gün küçük bir iyilik yapmaktır.',
+  'Plankta bir dakika uzun gelir; sonra gurur daha uzun sürer.',
   'Bugünü kazan. Yarın yine buradayız.',
   'Kendini kimseyle değil, geçen haftaki hâlinle kıyasla.',
   'Merdiveni seç, asansör bekleyebilir.',
   'Hareket et; zihin de peşinden gelir.',
-  'Yorgun olduğun gün yaptığın antrenman iki kat sayılır.',
+  'Yorgunsan hafif yap. Dinlenmek de programın parçası.',
   'Her görev bir zırh parçası. Bugün hangisini kuşanacaksın?',
   'Kılıcını bilemenin vakti geldi: ilk görevi tikle.',
   'Ritmi bulduğunda gerisi kendiliğinden akar.',
   'Kısa bir yürüyüş bile günün yönünü değiştirir.',
   'Sen çalıştıkça kahramanın da güçleniyor.',
   'Bugün yarım yapmak, yarın hiç yapmamaktan iyidir.',
+  'Ara vermek bırakmak değildir. Kaldığın yerden devam.',
+  'Bedenine nazik ol; o seninle uzun yol gidecek.',
+  'Kas ağrısı geçer, kazandığın güç kalır.',
+  'Hız değil, devamlılık kazandırır.',
+  'Bir yürüyüş, kötü bir günü bile yumuşatır.',
+  'Ölçü kilo değil; merdiveni nefes nefese kalmadan çıkmak.',
+  'Her başarılı set, gelecekteki sana bir hediye.',
+  'Dün ne olduysa oldu. Bugün yeni bir sayfa.',
+  'Kendini başkasıyla değil, bir ay önceki hâlinle kıyasla.',
+  'Kolay gelen gün de sayılır, zor gelen gün de.',
+  'Dinlenme günü tembellik değil, toparlanma.',
+  'Duvar şınavı da şınavdır. Gurur duy.',
+  'Küçük adımlar, büyük yolları kısaltır.',
+  'Su iç, derin nefes al, başla.',
+  'Bugün yaptığın tek hareket bile zinciri sürdürür.',
+  'Vücudun her idmandan bir şey öğreniyor.',
+  'Güçlü olmak, vazgeçmemekle başlar.',
+  'İyi bir uyku da antrenmanın yarısıdır.',
+  'Kendine söz verdin, kendine tutuyorsun.',
+  'Hedefe değil, bugüne odaklan.',
+  'Terfi yavaş gelir ama gelir.',
+  'Zor bir gün geçirdiysen hafif bir esneme yeter.',
+  'Senin hızın, doğru hız.',
+  'Her hafta biraz daha kolay geliyorsa, güçleniyorsun demektir.',
+  'Nefesini tutma; hareket et ve nefes al.',
+  'Kahramanın seni bekliyor, acele etme.',
+  'Bugün bir tik, yarın bir alışkanlık.',
+  'Ağrı uyarıdır; dinle ve hafiflet.',
+  'Düşmek değil, kalkmak sayılır.',
+  'Bir ay sonra bu ilk günlere gülümseyerek bakacaksın.',
 ];
 const BADGES = [
   { id: 'ilk',      g: '1',    name: 'İlk Adım',         desc: 'İlk görevini tamamla.',                         test: s => s.totalDone >= 1 },
@@ -683,9 +718,20 @@ const BADGES = [
   { id: 'seri30',   g: '30',   name: 'Otuz Gün Ateşi',   desc: '30 gün üst üste seri yap.',                      test: s => s.best >= 30 },
   { id: 'gorev50',  g: '50',   name: 'Elli Darbe',       desc: 'Toplam 50 görev tamamla.',                       test: s => s.totalDone >= 50 },
   { id: 'gorev200', g: '200',  name: 'İki Yüz Darbe',    desc: 'Toplam 200 görev tamamla.',                      test: s => s.totalDone >= 200 },
-  { id: 'sv3',      g: 'Sv3',  name: 'Asker Rütbesi',    desc: 'Seviye 3’e ulaş.',                               test: s => s.level >= 3 },
-  { id: 'sv6',      g: 'Sv6',  name: 'Şövalye Yemini',   desc: 'Seviye 6’ya ulaş.',                              test: s => s.level >= 6 },
-  { id: 'sv10',     g: 'Sv10', name: 'Şampiyon',         desc: 'Seviye 10’a ulaş.',                              test: s => s.level >= 10 },
+  { id: 'sv3',      g: 'Sv3',  name: 'Çaylak',           desc: 'Seviye 3’e ulaş.',                               test: s => s.level >= 3 },
+  { id: 'sv6',      g: 'Sv6',  name: 'Kararlı',          desc: 'Seviye 6’ya ulaş.',                              test: s => s.level >= 6 },
+  { id: 'sv10',     g: 'Sv10', name: 'Şövalye Yemini',   desc: 'Seviye 10’a ulaş.',                              test: s => s.level >= 10 },
+  { id: 'sv20',     g: 'Sv20', name: 'Şampiyon',         desc: 'Seviye 20’ye ulaş.',                             test: s => s.level >= 20 },
+  { id: 'sv35',     g: 'Sv35', name: 'Efsane',           desc: 'Seviye 35’e ulaş.',                              test: s => s.level >= 35 },
+  { id: 'sv50',     g: 'Sv50', name: 'Destan',           desc: 'Seviye 50’ye ulaş.',                             test: s => s.level >= 50 },
+  { id: 'seri60',   g: '60',   name: 'İki Ay Ateşi',     desc: '60 gün üst üste seri yap.',                      test: s => s.best >= 60 },
+  { id: 'seri100',  g: '100',  name: 'Yüz Gün',          desc: '100 gün üst üste seri yap.',                     test: s => s.best >= 100 },
+  { id: 'gun30',    g: '30g',  name: 'Otuz Gün Hareket', desc: 'Toplam 30 farklı günde görev tamamla (ara verdiysen de sayılır).', test: s => s.activeDays >= 30 },
+  { id: 'gun100',   g: '100g', name: 'Yüz Gün Hareket',  desc: 'Toplam 100 farklı günde görev tamamla.',         test: s => s.activeDays >= 100 },
+  { id: 'gun365',   g: '365',  name: 'Bir Yıl',          desc: 'Toplam 365 farklı günde görev tamamla.',         test: s => s.activeDays >= 365 },
+  { id: 'gorev500', g: '500',  name: 'Beş Yüz Darbe',    desc: 'Toplam 500 görev tamamla.',                      test: s => s.totalDone >= 500 },
+  { id: 'sinav1',   g: 'Ş',    name: 'İlk Gerçek Şınav', desc: 'Şınav merdiveninde klasik şınav basamağına ulaş.', test: s => s.pushup },
+  { id: 'tarti4',   g: '4×',   name: 'Düzenli Tartı',    desc: '4 hafta üst üste haftada bir tartıl.',           test: s => s.weighRun >= 4 },
   { id: 'kardiyo',  g: 'K10',  name: 'Yol Arkadaşı',     desc: '10 kardiyo görevi tamamla.',                     test: s => s.cat.kardiyo >= 10 },
   { id: 'guc',      g: 'G25',  name: 'Taş Gibi',         desc: '25 güç görevi tamamla.',                         test: s => s.cat.guc >= 25 },
   { id: 'kusursuz7',g: '7×',   name: 'Yedi Kusursuz',    desc: '7 kusursuz gün topla.',                          test: s => s.perfectDays >= 7 },
@@ -742,6 +788,7 @@ function normalize(s) {
   d.updatedAt = num(s.updatedAt, 0, 1e13, 0);
   d.diffNudgeOff = keyOr(s.diffNudgeOff); d.bodyNudgeOff = keyOr(s.bodyNudgeOff); d.backupNudgeOff = keyOr(s.backupNudgeOff);
   d.lastExport = keyOr(s.lastExport);
+  d.peakLevel = Math.round(num(s.peakLevel, 0, 1000, 0));
   if (Array.isArray(s.tasks)) {
     d.tasks = [];
     for (const t of s.tasks) {
@@ -770,7 +817,7 @@ function normalize(s) {
       if (e.pain) r.pain = true;
       done[id] = r;
     }
-    const rec = { done, total: Math.round(num(h.total, 0, 200, 0)), frozen: !!h.frozen, th: Math.round(num(h.th, 50, 100, d.settings.threshold)) };
+    const rec = { done, total: Math.round(num(h.total, 0, 200, 0)), frozen: !!h.frozen, cel: !!h.cel, qt: !!h.qt, th: Math.round(num(h.th, 50, 100, d.settings.threshold)) };
     if (Array.isArray(h.ids)) rec.ids = h.ids.filter(x => typeof x === 'string' && ID_RE.test(x)).slice(0, 200);
     d.history[k] = rec;
   }
@@ -833,7 +880,7 @@ function levelFromXp(xp) {
   while (xp >= need) { xp -= need; L++; need = 100 + (L - 1) * 25; }
   return { level: L, into: xp, need };
 }
-const tierOf = L => L >= 15 ? 4 : L >= 10 ? 3 : L >= 6 ? 2 : L >= 3 ? 1 : 0;
+const tierOf = L => L >= 35 ? 4 : L >= 20 ? 3 : L >= 10 ? 2 : L >= 4 ? 1 : 0;
 
 function stats() {
   const keys = Object.keys(state.history).sort();
@@ -848,12 +895,14 @@ function stats() {
   let best = 0, run = 0;
   if (keys.length) { for (let k = keys[0]; k <= TODAY; k = addDays(k, 1)) { if (qualifies(k)) { run++; if (run > best) best = run; } else if (k !== TODAY) run = 0; } }
   let cur = 0; for (let k = qualifies(TODAY) ? TODAY : addDays(TODAY, -1); qualifies(k); k = addDays(k, -1)) cur++;
-  const bk = bodyKeys(), weighWeeks = new Set(bk.map(weekStart)).size;
+  const bk = bodyKeys(), startWk = weekStart(keys[0] || TODAY), wkSet = new Set(bk.map(weekStart)), weighWeeks = [...wkSet].filter(w => w >= startWk).length;
+  let weighRun = 0, wr = 0; for (let w = weekStart(bk[0] || TODAY); bk.length && w <= TODAY; w = addDays(w, 7)) { if (wkSet.has(w)) { wr++; weighRun = Math.max(weighRun, wr); } else if (w !== weekStart(TODAY)) wr = 0; }
+  const activeDays = keys.filter(k => Object.keys(state.history[k].done).length).length, pr0 = progress().sinav, pushup = !!pr0 && pr0.st >= 3;
   xp += weighWeeks * WEIGH_XP;
   const fw = bk.length ? state.body.entries[bk[0]].w : 0, lw = bk.length ? state.body.entries[bk[bk.length - 1]].w : 0;
   const waists = bk.map(k => state.body.entries[k].waist).filter(v => Number(v) > 0);
   const lv = levelFromXp(xp);
-  return { totalDone, perfectDays, xp, freezes, early, cat, best, cur, ...lv, hasCustom: state.tasks.some(t => t.custom), promos: Object.values(progress()).filter(p => p.st > p.st0).length,
+  return { totalDone, perfectDays, xp, freezes, early, cat, best, cur, ...lv, activeDays, weighRun, pushup, hasCustom: state.tasks.some(t => t.custom), promos: Object.values(progress()).filter(p => p.st > p.st0).length,
     bodyCount: bk.length, lost: bk.length ? +(fw - lw).toFixed(1) : 0, waistLost: waists.length > 1 ? waists[0] - waists[waists.length - 1] : 0 };
 }
 
@@ -1028,7 +1077,6 @@ function heroSVG(level, mood) {
 function mood(st) {
   const t = totalOf(TODAY), d = doneOf(TODAY);
   if (t > 0 && (d / t * 100 >= state.settings.threshold || state.history[TODAY]?.frozen)) return 'happy';
-  if (t > 0 && d === 0 && st.cur === 0 && Object.keys(state.history).length > 0 && !qualifies(addDays(TODAY, -1)) && qualifies(addDays(TODAY, -2))) return 'tired';
   return 'normal';
 }
 function medal(b, earned) {
@@ -1112,8 +1160,8 @@ function renderToday(st) {
   if (h?.frozen) meta = `<b>İzin günü</b><span>Serin korunuyor. Yine de tiklersen XP kazanırsın.</span>`;
   else if (t === 0 && state.tasks.some(x => x.active)) meta = `<b>Dinlenme günü</b><span>Kasların bugün toparlanıyor. Seri devam ediyor.</span>`;
   else if (t === 0) meta = `<b>Rutin boş</b><span>Rutin sekmesinden görev seç.</span>`;
-  else if (d >= t) meta = `<b>Kusursuz gün!</b><span>+${PERFECT_BONUS} bonus XP kazandın.</span>`;
-  else if (need === 0) meta = `<b>Seri güvende</b><span>Hepsini bitir, +${PERFECT_BONUS} bonus XP al.</span>`;
+  else if (isPerfect(TODAY)) meta = `<b>Kusursuz gün!</b><span>+${PERFECT_BONUS} bonus XP kazandın.</span>`;
+  else if (need === 0) meta = d >= t ? `<b>Seri güvende</b><span>Bugün elinden geleni yaptın.</span>` : `<b>Seri güvende</b><span>Hepsini bitir, +${PERFECT_BONUS} bonus XP al.</span>`;
   else meta = `<b>Seri için ${need} görev daha</b><span>Hedef: görevlerin %${th}'i</span>`;
   $('#ringMeta').innerHTML = meta;
   $('#chips').innerHTML = `<span class="chip streak">${ICON.flame}<span class="num">${st.cur}</span>&nbsp;gün seri</span><span class="chip level">${ICON.star}<span class="num">${st.xp}</span>&nbsp;XP</span>`;
@@ -1129,7 +1177,7 @@ function renderToday(st) {
   if (away >= 7 && !d) banners += `<div class="banner"><p><b>Tekrar hoş geldin!</b> ${away} gün ara verdin, sorun değil. Hedeflerini biraz hafiflettik; bugün rahat bir tempoyla başla, kısa sürede eski yerine dönersin.</p></div>`;
   if (!banners && !qualifies(y) && qualifies(yy) && canFreeze(y) && !state.dismissRescue?.[y]) {
     let prev = 0; for (let k = yy; qualifies(k); k = addDays(k, -1)) prev++;
-    banners += `<div class="banner"><p><b>Dün hedefi tutturamadın.</b> ${prev} günlük serin bozulmak üzere. Bu haftaki izin hakkını dün için kullanıp seriyi kurtarabilirsin.</p>
+    banners += `<div class="banner"><p><b>Dün ara verdin, sorun değil.</b> Bu haftaki izin hakkınla ${prev} günlük serini koruyabilirsin. Dün yaptığın hâlde tiklemeyi unuttuysan Gelişim sekmesindeki takvimden dünü işaretle.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn frost" id="rescueBtn">Seriyi kurtar</button><button class="btn ghost" id="rescueNo">Gerek yok</button></div></div>`;
   }
   const nudge = diffNudge(), lvNow = diffLevel();
@@ -1178,6 +1226,8 @@ function renderToday(st) {
   // freeze
   if (h?.frozen) {
     $('#freezeBox').innerHTML = `<div class="freeze">${ICON.snow}<div class="txt"><b>Bugün izin günü</b><span>Seri sayacın donduruldu.</span></div><button class="btn ghost" id="unfreezeBtn">Geri al</button></div>`;
+  } else if (qualifies(TODAY)) {
+    $('#freezeBox').innerHTML = '';
   } else if (canFreeze(TODAY)) {
     $('#freezeBox').innerHTML = `<div class="freeze">${ICON.snow}<div class="txt"><b>Hasta mısın, yorgun musun?</b><span>Haftada 1 izin günü hakkın var. Seri bozulmaz.</span></div><button class="btn frost" id="freezeBtn">İzin al</button></div>`;
   } else {
@@ -1193,7 +1243,7 @@ function renderHero(st) {
   $('#statgrid').innerHTML = [
     ['Güç', st.cat.guc], ['Dayanıklılık', st.cat.kardiyo], ['Esneklik', st.cat.esneklik], ['Disiplin (en uzun seri)', st.best],
   ].map(([l, v]) => `<div class="stat"><span>${l}</span><b class="num">${v}</b></div>`).join('');
-  $('#unlock').innerHTML = t < 4 ? `Seviye <b>${TIER_AT[t + 1]}</b>’te <b>${TIERS[t + 1]}</b> olursun: ${TIER_GEAR[t + 1]}.` : `Efsane oldun. Altın zırh senin. Seriyi sürdürmeye devam!`;
+  $('#unlock').innerHTML = t < 4 ? `Seviye <b>${TIER_AT[t + 1]}</b>’${({4:'te',10:'da',20:'de',35:'te'})[TIER_AT[t + 1]] || 'de'} <b>${TIERS[t + 1]}</b> olursun: ${TIER_GEAR[t + 1]}.` : `Efsane oldun. Altın zırh senin. Sırada Sv50 rozeti ve uzun seriler var.`;
   const earned = BADGES.filter(b => hasBadge(b, st));
   $('#badgeCount').textContent = `${earned.length} / ${BADGES.length}`;
   $('#badges').innerHTML = BADGES.map(b => { const e = hasBadge(b, st); return `<button class="badge ${e ? '' : 'locked'}" data-badge="${b.id}" aria-label="${esc(b.name)}${e ? ', kazanıldı' : ', kilitli'}">${medal(b, e)}<b>${esc(b.name)}</b></button>`; }).join('');
@@ -1232,7 +1282,7 @@ function renderCal(st) {
 let selDay = TODAY;
 function doneLabel(id, e) {
   const t = state.tasks.find(x => x.id === id), p = POOL.find(x => x.id === id);
-  let name = t ? view(t).name : id, amt = '';
+  let name = t ? view(t).name : (p ? p.ladder[0][0] : 'Silinmiş görev'), amt = '';
   if (p && typeof e.st === 'number' && p.ladder[e.st]) { name = p.ladder[e.st][0]; if (e.amt != null) amt = fmtN(p.ladder[e.st][2], e.amt); }
   else if (t && t.custom) { name = t.name; if (e.amt != null) amt = fmtN(progress()[id]?.ladder[0][2] || '{n}', e.amt); }
   return esc(name) + (amt ? ` <span class="muted">${esc(amt)}</span>` : '') + (e.miss ? ' <span class="muted">(kısmen)</span>' : '');
@@ -1248,9 +1298,15 @@ function renderDayDetail() {
     const ks = bodyKeys(), i = ks.indexOf(k), prev = i > 0 ? state.body.entries[ks[i - 1]].w : null, d = prev == null ? null : +(bw.w - prev).toFixed(1);
     wTxt = `<div class="dd-w"><b class="num">${fmtKg(bw.w)} kg</b>${d != null ? ` <span class="${d < 0 ? 'delta-down' : 'delta-up'} num">${d === 0 ? '0' : (d < 0 ? '−' : '+') + fmtKg(Math.abs(d))} kg</span> <span class="muted">önceki ölçüme göre</span>` : ' <span class="muted">ilk ölçüm</span>'}${Number(bw.waist) > 0 ? `<div class="muted">Bel ${fmtCm(bw.waist)} cm</div>` : ''}</div>`;
   }
+  // forgot to tick yesterday? it can still be marked today
+  let yTicks = '';
+  if (k === addDays(TODAY, -1) && !h?.frozen) {
+    const planned = state.tasks.filter(t => t.active && (onDay(t, k) || h?.done[t.id])).map(view);
+    if (planned.length) yTicks = `<div class="ytick"><span class="muted">Yaptığın hâlde tiklemeyi unuttuysan dün için işaretle:</span>${planned.map(t => `<button type="button" class="ytask" data-ytick="${esc(t.id)}" aria-pressed="${!!h?.done[t.id]}">${ICON.check}<span>${esc(t.name)}</span></button>`).join('')}</div>`;
+  }
   $('#dayDetail').innerHTML = `<div class="daydet"><div class="dd-head"><b>${dateTxt}</b><span class="pchip">${status}</span></div>
     ${done.length ? `<div class="dd-list">${done.map(([id, e]) => `<span>${doneLabel(id, e)}</span>`).join('')}</div>` : `<div class="muted">${k === TODAY ? 'Bugün henüz görev tiklemedin.' : 'Bu gün görev tiklenmemiş.'}</div>`}
-    ${wTxt}
+    ${yTicks}${wTxt}
     <button class="btn ghost" type="button" data-weigh="${k}">${bw ? 'Bu günün ölçümünü düzenle' : 'Bu güne kilo gir'}</button></div>`;
 }
 
@@ -1449,7 +1505,8 @@ function afterChange(before) {
     state.badgesSeen.push(...newBadges.map(b => b.id)); save();
     setTimeout(() => { sfx.badge(); newBadges.forEach(b => toast(`Yeni rozet: ${b.name}`)); }, st.level > before.level ? 900 : 250);
   }
-  if (st.level > before.level) {
+  if (st.level > before.level && st.level > (state.peakLevel || 0)) {
+    state.peakLevel = st.level; save();
     setTimeout(() => { sfx.level(); confetti(); levelModal(st, tierOf(st.level) > tierOf(before.level)); }, 200);
   }
   return st;
@@ -1469,8 +1526,8 @@ function toggleTask(id, el) {
   }
   afterChange(before);
   bounceHeroes();
-  if (!wasPerfect && isPerfect(TODAY)) { setTimeout(() => { sfx.perfect(); confetti(); toast(`Kusursuz gün! +${PERFECT_BONUS} bonus XP`); }, 150); }
-  else if (!wasQualified && qualifies(TODAY)) { const s = stats(); setTimeout(() => toast(`Seri devam ediyor: ${s.cur} gün`), 150); }
+  if (!wasPerfect && isPerfect(TODAY) && !h.cel) { h.cel = true; save(); setTimeout(() => { sfx.perfect(); confetti(); toast(`Kusursuz gün! +${PERFECT_BONUS} bonus XP`); }, 150); }
+  else if (!wasQualified && qualifies(TODAY) && !h.cel && !h.qt) { h.qt = true; save(); const s = stats(); setTimeout(() => toast(s.cur > 1 ? `Seri devam ediyor: ${s.cur} gün` : 'Seri başladı!'), 150); }
 }
 let wasQualified = false;
 function setFreeze(k, on) {
@@ -1502,6 +1559,17 @@ document.addEventListener('click', e => {
     armedDel = null; const before = stats(); delete state.body.entries[k]; afterChange(before); toast('Ölçüm silindi'); return;
   }
   const task = e.target.closest('.task'); if (task) { wasQualified = qualifies(TODAY); toggleTask(task.dataset.id, task); return; }
+  const yt = e.target.closest('[data-ytick]');
+  if (yt) {
+    const k = addDays(TODAY, -1), id = yt.dataset.ytick, raw = state.tasks.find(t => t.id === id); if (!raw) return;
+    const before = stats(), h = dayRec(k, true), task = view(raw);
+    if (!h.total) { const pl = state.tasks.filter(t => t.active && onDay(t, k)); h.total = pl.length; h.ids = pl.map(t => t.id); }
+    if (h.done[id]) delete h.done[id];
+    else h.done[id] = { xp: Number(task.xp) || 0, cat: task.cat, h: null, amt: task.pr ? task.pr.v : null, st: task.pr ? task.pr.st : null };
+    selDay = k; afterChange(before);
+    if (h.done[id]) toast(qualifies(k) ? 'Dün işaretlendi. Seri güvende.' : 'Dün işaretlendi.');
+    return;
+  }
   const pn = e.target.closest('[data-pain]');
   if (pn) {
     const rec = state.history[TODAY]?.done[pn.dataset.pain]; if (!rec) return;
@@ -1703,6 +1771,7 @@ function rescueScreen(err) {
   // whatever is earned now stays earned (badges are kept even if a later number dips)
   const earned = BADGES.filter(b => b.test(st)).map(b => b.id);
   state.badgesSeen = Array.from(new Set([...state.badgesSeen, ...earned]));
+  state.peakLevel = Math.max(state.peakLevel || 0, st.level);
   if (corruptFound) setTimeout(() => toast('Kayıtlı veri okunamadı; bozuk kopya ayrıca saklandı. Yedeğin varsa Rutin sekmesinden yükle.'), 600);
   showTab('today');
   if (!state.settings.level) onboarding();
