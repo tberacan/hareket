@@ -254,6 +254,12 @@ button.day[disabled] { cursor: default; }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0 12px 12px; }
 .days button { min-height: 40px; border: 1.5px solid var(--line, var(--surface-2)); background: var(--surface); color: var(--muted); border-radius: 10px; font: 700 12.5px/1 inherit; font-family: inherit; cursor: pointer; padding: 0; }
 .days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+.sub-btns { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
+.rate-note { font-size: 13.5px; color: var(--muted); margin: 8px 2px 0; }
+.safety label { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; color: var(--ink); font-weight: 600; cursor: pointer; }
+.safety input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--accent); }
+.safety ul { margin: 6px 0 0; padding-left: 18px; }
+.diff-opt:disabled { opacity: .45; cursor: not-allowed; }
 .rest-line { font-size: 13.5px; color: var(--muted); margin: 4px 2px 0; }
 .switch { position: relative; width: 46px; height: 28px; flex: none; }
 .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
@@ -421,6 +427,10 @@ button.day[disabled] { cursor: default; }
         <select id="threshold" aria-label="Seri hedefi"><option value="50">%50</option><option value="70">%70</option><option value="85">%85</option><option value="100">%100</option></select>
       </div>
       <div class="setting">
+        <div><b>Zıplamalı hareketler</b><span>Zıplamalı squat, burpee, jumping jack, ip atlama ve koşu basamaklarını açar. En az 12 hafta düzenli idmandan sonra ve dizlerin ağrımıyorsa aç.</span></div>
+        <label class="switch"><input type="checkbox" id="jumpToggle" aria-label="Zıplamalı hareketler"><span class="tr"></span></label>
+      </div>
+      <div class="setting">
         <div><b>Ses ve titreşim</b><span>Tik, seviye ve rozet efektleri</span></div>
         <label class="switch"><input type="checkbox" id="soundToggle" aria-label="Ses ve titreşim"><span class="tr"></span></label>
       </div>
@@ -472,25 +482,28 @@ document.documentElement.lang = 'tr';
    you trained) keeps the target; three in a row deload it by about 10%.
    `start` is the [stage, value] each difficulty level begins at. */
 const POOL = [
+  { id: 'isinma', cat: 'esneklik', xp: 5, days: [0, 2, 4], start: [[0, 5], [0, 5], [0, 5]], ladder: [
+    ['Isınma', 5, '{n} dakika', 1, 5, 'Yerinde yürüyüş, kol çevirme, omuz ve kalça daireleri. Kuvvet hareketlerinden önce yap.']] },
   { id: 'sinav', cat: 'guc', xp: 15, start: [[0, 8], [2, 8], [3, 10]], ladder: [
-    ['Duvar şınavı', 8, '{n} tekrar', 1, 20, 'Eller omuz hizasında duvarda, vücut düz bir çizgi.'],
+    ['Duvar şınavı', 8, '{n} tekrar', 1, 20, 'Eller omuz hizasında duvarda, vücut düz bir çizgi. Bilek ağrırsa yumruk üstünde yap.'],
     ['Eğimli şınav', 8, '{n} tekrar', 1, 20, 'Ellerini sağlam bir masaya ya da tezgâha koy.'],
-    ['Diz üstü şınav', 6, '{n} tekrar', 1, 20, 'Dizlerden başa düz çizgi, kalça düşmesin.'],
+    ['Diz üstü şınav', 6, '{n} tekrar', 1, 20, 'Dizlerden başa düz çizgi, kalça düşmesin. Bilek ağrırsa yumruk üstünde yap.'],
     ['Şınav', 5, '{n} tekrar', 1, 30, 'Göğüs yere yaklaşsın, dirsekler 45 derece.'],
     ['Ayaklar yüksekte şınav', 8, '{n} tekrar', 1, 25, 'Ayaklar sandalyede, karın sıkı.']] },
   { id: 'squat', cat: 'guc', xp: 15, start: [[0, 8], [1, 15], [2, 12]], ladder: [
     ['Sandalye squat', 8, '{n} tekrar', 1, 20, 'Sandalyeye hafifçe otur, topuklardan itip kalk.'],
     ['Squat', 10, '{n} tekrar', 1, 30, 'Dizler ayak uçlarıyla aynı yöne baksın.'],
     ['Duraklamalı squat', 10, '{n} tekrar', 1, 25, 'En altta 2 saniye bekle, sonra kalk.'],
-    ['Zıplamalı squat', 10, '{n} tekrar', 1, 25, 'Yumuşak in, dizleri kilitleme.']] },
+    ['Zıplamalı squat', 10, '{n} tekrar', 1, 25, 'Yumuşak in, dizleri kilitleme.', true]] },
   { id: 'plank', cat: 'guc', xp: 15, start: [[0, 15], [1, 30], [1, 60]], ladder: [
     ['Diz üstü plank', 15, '{n} saniye', 5, 45, 'Dirsekler omuz altında, karın sıkı.'],
     ['Plank', 20, '{n} saniye', 5, 90, 'Bel çukurlaşmasın, nefesi tutma.'],
     ['Kol-bacak kaldırmalı plank', 20, '{n} saniye', 5, 60, 'Bir kolu ya da bacağı sırayla kaldır.']] },
-  { id: 'mekik', cat: 'guc', xp: 10, start: [[0, 8], [1, 15], [2, 20]], ladder: [
-    ['Yarım mekik', 8, '{n} tekrar', 1, 20, 'Sadece omuzlar kalksın, bel yerde kalsın.'],
-    ['Mekik', 10, '{n} tekrar', 1, 30, 'Boynu ellerinle çekme.'],
-    ['Bisiklet mekik', 16, '{n} tekrar', 2, 40, 'Dirsek karşı dize, yavaş ve kontrollü.']] },
+  { id: 'mekik', cat: 'guc', xp: 10, start: [[0, 8], [1, 8], [2, 8]], ladder: [
+    ['Yarım mekik', 8, '{n} tekrar', 1, 15, 'Sadece omuzlar kalksın, bel yerde kalsın.'],
+    ['Bird dog', 6, 'her taraf {n}', 1, 12, 'Dört ayak üstünde karşı kol ve bacağı uzat, bel düz kalsın.'],
+    ['Dead bug', 6, 'her taraf {n}', 1, 12, 'Sırt üstü, bel yere bastırılı; karşı kol ve bacağı yavaşça indir.'],
+    ['Bisiklet mekik', 10, '{n} tekrar', 2, 20, 'Dirsek karşı dize, yavaş ve kontrollü. Boynu çekme.']] },
   { id: 'lunge', cat: 'guc', xp: 15, start: [[0, 5], [1, 8], [2, 12]], ladder: [
     ['Destekli geri lunge', 5, 'her bacak {n}', 1, 12, 'Sandalyeye ya da duvara tutun, geriye adım at.'],
     ['Geri lunge', 6, 'her bacak {n}', 1, 15, 'Ön diz bileğin üstünde kalsın.'],
@@ -499,18 +512,18 @@ const POOL = [
   { id: 'burpee', cat: 'guc', xp: 25, start: [[0, 4], [2, 8], [3, 10]], ladder: [
     ['Eğimli burpee', 4, '{n} tekrar', 1, 10, 'Ellerini sandalyeye koy, ayakları tek tek geri at. Zıplama yok.'],
     ['Zıplamasız burpee', 5, '{n} tekrar', 1, 12, 'Eller yerde, ayakları tek tek geri at ve getir.'],
-    ['Burpee', 6, '{n} tekrar', 1, 20, 'Zıplama yerine kalkıp kolları kaldırmak da olur.'],
-    ['Şınavlı burpee', 8, '{n} tekrar', 1, 25, 'Göğüs yere, sonra patlayıcı sıçrama.']] },
+    ['Burpee', 6, '{n} tekrar', 1, 20, 'Zıplama yerine kalkıp kolları kaldırmak da olur.', true],
+    ['Şınavlı burpee', 8, '{n} tekrar', 1, 25, 'Göğüs yere, sonra patlayıcı sıçrama.', true]] },
   { id: 'kopru', cat: 'guc', xp: 10, start: [[0, 10], [1, 12], [2, 10]], ladder: [
     ['Kalça köprüsü', 10, '{n} tekrar', 1, 25, 'Sırt üstü yat, kalçanı sıkarak kaldır.'],
     ['Duraklamalı köprü', 10, '{n} tekrar', 1, 20, 'Tepede 3 saniye bekle.'],
     ['Tek bacak köprü', 6, 'her bacak {n}', 1, 15, 'Kalça yana düşmesin.']] },
   { id: 'duvar', cat: 'guc', xp: 15, start: [[0, 15], [0, 30], [1, 45]], ladder: [
-    ['Duvar oturuşu', 15, '3 × {n} saniye', 5, 60, 'Dizleri rahat bir açıda bük, sırt duvarda.'],
+    ['Duvar oturuşu', 15, '3 × {n} saniye', 5, 60, 'Dizleri rahat bir açıda bük, sırt duvarda. Nefesini tutma; tansiyonun yüksekse kısa tut.'],
     ['Derin duvar oturuşu', 30, '3 × {n} saniye', 5, 90, 'Uyluklar yere paralel.']] },
   { id: 'jack', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 10, start: [[0, 16], [1, 40], [1, 70]], ladder: [
     ['Zıplamasız jack', 16, '{n} tekrar', 2, 40, 'Zıplamadan yana adım at, kollarını yukarı kaldır.'],
-    ['Jumping jack', 30, '{n} tekrar', 5, 100, 'Ayak uçlarına yumuşak bas.']] },
+    ['Jumping jack', 30, '{n} tekrar', 5, 100, 'Ayak uçlarına yumuşak bas.', true]] },
   { id: 'yuruyus', cat: 'kardiyo', xp: 20, every: 3, start: [[0, 10], [1, 30], [1, 45]], ladder: [
     ['Yürüyüş', 10, '{n} dakika', 2, 30, 'Konuşabileceğin bir tempo yeterli.'],
     ['Tempolu yürüyüş', 25, '{n} dakika', 2, 60, 'Hafif nefes nefese kalacağın tempo.']] },
@@ -519,17 +532,17 @@ const POOL = [
   { id: 'kosu', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 30, start: [[0, 12], [1, 15], [2, 25]], ladder: [
     ['Yürü-koş (1 dk koş, 2 dk yürü)', 12, '{n} dakika', 1, 30, 'Çok hafif koş. Diz ağrırsa sadece yürü.'],
     ['Yürü-koş (2 dk koş, 1 dk yürü)', 15, '{n} dakika', 1, 30, 'Koşarken konuşabilmelisin.'],
-    ['Kesintisiz koşu', 10, '{n} dakika', 1, 45, 'Rahat tempo, yürümeye geçmeden.']] },
+    ['Kesintisiz koşu', 10, '{n} dakika', 1, 45, 'Rahat tempo, yürümeye geçmeden.', true]] },
   { id: 'ip', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 25, start: [[0, 2], [1, 6], [1, 12]], ladder: [
     ['Hayali ip', 2, '{n} dakika', 1, 8, 'Zıplamadan yerinde say, kollar ip çeviriyormuş gibi dönsün.'],
-    ['İp atlama', 3, '{n} dakika', 1, 15, '1 dakika atla, 30 saniye dinlen.']] },
+    ['İp atlama', 3, '{n} dakika', 1, 15, '1 dakika atla, 30 saniye dinlen.', true]] },
   { id: 'merdiven', cat: 'kardiyo', xp: 15, every: 2, start: [[0, 2], [0, 8], [1, 10]], ladder: [
     ['Merdiven çıkma', 2, '{n} kat', 1, 15, 'Tırabzana tutun, acele etme.'],
     ['Merdiven (ikişer basamak)', 5, '{n} kat', 1, 20, 'Bir basamak atlayarak çık.']] },
   { id: 'bisiklet', every: 2, days: [1, 3, 5], cat: 'kardiyo', xp: 25, start: [[0, 10], [0, 25], [0, 40]], ladder: [
     ['Bisiklet', 10, '{n} dakika', 2, 90, 'Eklem dostu; düz yolda başla, sonra yokuş ekle.']] },
   { id: 'esneme', cat: 'esneklik', xp: 10, every: 6, start: [[0, 5], [0, 8], [0, 12]], ladder: [
-    ['Esneme', 5, '{n} dakika', 1, 15, 'Acıtmadan, sadece gerginlik hissedene kadar.']] },
+    ['Esneme', 5, '{n} dakika', 1, 15, 'Baldır, kalça önü, arka bacak ve göğüs; her birini 20–30 saniye tut, acıtmadan.']] },
 ];
 /* Weekly plan: strength on Mon/Wed/Fri (muscles need a day to recover), impact cardio on Tue/Thu/Sat,
    walking, steps and stretching every day. Days are 0 = Monday … 6 = Sunday. */
@@ -560,8 +573,11 @@ function progress() {
       const p = POOL.find(x => x.id === t.id); if (!p) continue;
       ladder = p.ladder; [st, v] = (since && state.levelBase[t.id]) || p.start[L - 1]; every = p.every;
     }
+    // jumping stages stay closed until the user opts in: drop to the highest non-jump stage
+    const locked = i => !!(ladder[i] && ladder[i][6]) && !state.settings.jumpOk;
+    if (locked(st)) { let i = st; while (i > 0 && locked(i)) i--; st = i; v = ladder[i][4]; }
     st0 = st;
-    let fails = 0, succ = 0, trend = 'start', last = '';
+    let fails = 0, succ = 0, pains = 0, trend = 'start', last = '';
     /* After a long break the body has lost some of its gains: 7–13 days off → about 20% lighter,
        14+ days → back to the previous stage (at the level that was already mastered). */
     const comeback = k => {
@@ -579,6 +595,13 @@ function progress() {
       const e = h.done[t.id];
       if (e) { comeback(k); last = k; }
       const S = ladder[st];
+      if (e && e.pain) {
+        // pain: no increase; twice in a row → about 10% lighter
+        succ = 0; trend = 'pain';
+        if (++pains >= 2) { pains = 0; trend = 'deload'; v = Math.max(S[1], v - Math.max(S[3], Math.round(v * 0.1 / S[3]) * S[3])); }
+        continue;
+      }
+      if (e && !e.miss) pains = 0;
       if (e && !e.miss) {
         fails = 0;
         // one step every `every` successful sessions (strength: every 2nd, walking: every 3rd…)
@@ -586,7 +609,7 @@ function progress() {
         else {
           succ = 0;
           if (v < S[4]) { v = Math.min(S[4], v + S[3]); trend = 'up'; }
-          else if (st < ladder.length - 1) { st++; v = ladder[st][1]; trend = 'promo'; }
+          else if (st < ladder.length - 1 && !locked(st + 1)) { st++; v = ladder[st][1]; trend = 'promo'; }
           else trend = 'max';
         }
       } else if ((e && e.miss) || (Array.isArray(h.ids) && h.ids.includes(t.id) && Object.keys(h.done).length)) {
@@ -595,7 +618,7 @@ function progress() {
       }
     }
     comeback(TODAY);
-    out[t.id] = { st, st0, v, ladder, trend, fails, succ, every };
+    out[t.id] = { st, st0, v, ladder, trend, fails, succ, every, jumpNext: st < ladder.length - 1 && locked(st + 1) };
   }
   return (progCache = out);
 }
@@ -603,7 +626,7 @@ function nextOf(pr) {
   const S = pr.ladder[pr.st];
   if ((pr.succ || 0) + 1 < (pr.every || 1)) return { st: pr.st, v: pr.v, same: true };
   if (pr.v < S[4]) return { st: pr.st, v: Math.min(S[4], pr.v + S[3]) };
-  if (pr.st < pr.ladder.length - 1) return { st: pr.st + 1, v: pr.ladder[pr.st + 1][1] };
+  if (pr.st < pr.ladder.length - 1 && !pr.jumpNext) return { st: pr.st + 1, v: pr.ladder[pr.st + 1][1] };
   return null;
 }
 function view(t) {
@@ -613,7 +636,7 @@ function view(t) {
   const S = pr.ladder[pr.st];
   return { ...t, name: S[0], target: fmtN(S[2], pr.v), tip: S[5], cat: p.cat, xp: p.xp + 5 * pr.st, pr };
 }
-const DEFAULT_ACTIVE = ['sinav', 'squat', 'plank', 'mekik', 'yuruyus', 'esneme'];
+const DEFAULT_ACTIVE = ['isinma', 'sinav', 'squat', 'plank', 'mekik', 'yuruyus', 'esneme'];
 const CATS = { guc: 'Güç', kardiyo: 'Kardiyo', esneklik: 'Esneklik' };
 const PERFECT_BONUS = 25;
 const TIERS = ['Çırak', 'Asker', 'Şövalye', 'Şampiyon', 'Efsane'];
@@ -697,7 +720,7 @@ function defaultState() {
   return {
     v: 1, heroName: 'Kahraman',
     tasks: POOL.map(t => ({ id: t.id, cat: t.cat, xp: t.xp, custom: false, active: DEFAULT_ACTIVE.includes(t.id), days: t.days.slice() })),
-    history: {}, settings: { sound: true, threshold: 70, level: 0, levelSince: '' }, badgesSeen: [], updatedAt: 0, diffNudgeOff: '', bodyNudgeOff: '', backupNudgeOff: '', lastExport: '', dismissRescue: {}, levelBase: {},
+    history: {}, settings: { sound: true, threshold: 70, level: 0, levelSince: '', jumpOk: false, healthOk: false }, badgesSeen: [], updatedAt: 0, diffNudgeOff: '', bodyNudgeOff: '', backupNudgeOff: '', lastExport: '', dismissRescue: {}, levelBase: {},
     body: { entries: {}, goal: null },
   };
 }
@@ -714,7 +737,7 @@ function normalize(s) {
   const d = defaultState();
   if (!isObj(s)) return d;
   const ss = isObj(s.settings) ? s.settings : {};
-  d.settings = { sound: ss.sound !== false, threshold: Math.round(num(ss.threshold, 50, 100, 70)), level: [1, 2, 3].includes(Number(ss.level)) ? Number(ss.level) : 0, levelSince: keyOr(ss.levelSince) };
+  d.settings = { jumpOk: ss.jumpOk === true, healthOk: ss.healthOk === true, sound: ss.sound !== false, threshold: Math.round(num(ss.threshold, 50, 100, 70)), level: [1, 2, 3].includes(Number(ss.level)) ? Number(ss.level) : 0, levelSince: keyOr(ss.levelSince) };
   d.heroName = str(s.heroName, 24).trim() || 'Kahraman';
   d.updatedAt = num(s.updatedAt, 0, 1e13, 0);
   d.diffNudgeOff = keyOr(s.diffNudgeOff); d.bodyNudgeOff = keyOr(s.bodyNudgeOff); d.backupNudgeOff = keyOr(s.backupNudgeOff);
@@ -730,7 +753,7 @@ function normalize(s) {
         const p = POOL.find(x => x.id === t.id); if (p) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: !!t.active, days: daysOr(t.days, p.days) });
       }
     }
-    for (const p of POOL) if (!d.tasks.some(t => t.id === p.id)) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: false, days: p.days.slice() });
+    for (const p of POOL) if (!d.tasks.some(t => t.id === p.id)) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: p.id === 'isinma' && d.tasks.some(t => t.active && t.cat === 'guc'), days: p.days.slice() });
   }
   if (isObj(s.levelBase)) for (const id of Object.keys(s.levelBase)) {
     const p = POOL.find(x => x.id === id), b = s.levelBase[id]; if (!p || !Array.isArray(b)) continue;
@@ -744,6 +767,7 @@ function normalize(s) {
       const e = h.done[id]; if (!ID_RE.test(id) || !isObj(e)) continue;
       const r = { xp: Math.round(num(e.xp, 0, 200, 0)), cat: own(CATS, e.cat) ? e.cat : 'guc', h: num(e.h, 0, 23, null), amt: num(e.amt, 0, 1e6, null), st: num(e.st, 0, 20, null) };
       if (e.miss) r.miss = true;
+      if (e.pain) r.pain = true;
       done[id] = r;
     }
     const rec = { done, total: Math.round(num(h.total, 0, 200, 0)), frozen: !!h.frozen, th: Math.round(num(h.th, 50, 100, d.settings.threshold)) };
@@ -782,7 +806,7 @@ const CLOUD = !!(window.claude && typeof window.claude.use === 'function'); // i
 let state = loadLocal();
 
 const onDay = (t, k) => !t.days || t.days.includes(dowOf(k));
-const active = () => state.tasks.filter(t => t.active && onDay(t, TODAY)).map(view);
+const active = () => state.tasks.filter(t => t.active && onDay(t, TODAY)).sort((a, b) => (b.id === 'isinma') - (a.id === 'isinma')).map(view);
 const restingToday = () => state.tasks.filter(t => t.active && !onDay(t, TODAY)).map(view);
 const plannedOn = k => state.tasks.filter(t => t.active && onDay(t, k)).length;
 function dayRec(k, create) {
@@ -1042,6 +1066,7 @@ function diffNudge() {
 }
 function setDifficulty(n) {
   const before = stats(), first = !state.settings.level;
+  if (first && n === 3) state.settings.jumpOk = true;
   // Keep what was earned: moving up never sets a task back, moving down never pushes it forward.
   const cur = first ? null : progress(), base = {}, up = n > (Number(state.settings.level) || n);
   if (cur) for (const p of POOL) {
@@ -1062,8 +1087,9 @@ function onboarding() {
     <div class="stage-sm">${heroSVG(1, 'happy')}</div>
     <span class="eyebrow">Hoş geldin</span><h2 id="onbTitle" style="font-size:24px">Nereden başlıyoruz?</h2>
     <p>Seviye sadece başlangıç noktan. Kuvvet hareketleri haftada 3 gün (Pzt, Çar, Cum), yürüyüş ve esneme her gün; aradaki günler kasların toparlanması için. Başarılı idmanlarla hedef yavaşça artar, tavana ulaşınca bir sonraki harekete geçersin (duvar şınavı → eğimli → diz üstü → şınav).</p>
-    <div class="diff-opts">${DIFFS.map(d => `<button class="diff-opt" data-diff="${d.n}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('')}</div>
-    <div class="safety">Kalp, tansiyon ya da eklem sorunun varsa yeni bir programa başlamadan önce doktoruna danış. Hareket sırasında ağrı, göğüste sıkışma ya da baş dönmesi olursa dur.</div>
+    <div class="safety">Şunlardan biri sende varsa başlamadan önce doktoruna danış:<ul><li>kalp hastalığı, yüksek tansiyon ya da tansiyon/diyabet ilacı</li><li>hamilelik ya da yakın zamanda ameliyat</li><li>bayılma, baş dönmesi ya da dinlenirken göğüs ağrısı</li><li>eklem ya da bel sorunu</li></ul>Hareket sırasında ağrı, göğüste sıkışma ya da baş dönmesi olursa dur. Göğüs ağrısı birkaç dakikada geçmezse 112’yi ara.
+      <label><input type="checkbox" id="onbOk" ${state.settings.healthOk ? 'checked' : ''}> Okudum; gerekiyorsa doktoruma danıştım.</label></div>
+    <div class="diff-opts">${DIFFS.map(d => `<button class="diff-opt" data-diff="${d.n}" ${state.settings.healthOk ? '' : 'disabled'}><b>${d.name}</b><span>${d.desc}</span></button>`).join('')}</div>
   </div></div>`;
 }
 function xpbarHTML(st) {
@@ -1128,19 +1154,21 @@ function renderToday(st) {
   else {
     $('#tasks').innerHTML = list.map(task => {
       const e = h?.done[task.id], on = !!e, pr = task.pr;
-      const chip = !pr ? '' : {
+      const chip = !pr || task.id === 'isinma' ? '' : {
         up: '<span class="pchip up">▲ arttı</span>', promo: '<span class="pchip promo">Yeni hareket</span>',
         retry: '<span class="pchip">Tekrar dene</span>', deload: '<span class="pchip">Hafifletildi</span>', max: '<span class="pchip promo">Zirve</span>',
-        comeback: '<span class="pchip">Hoş geldin, hafifletildi</span>',
+        comeback: '<span class="pchip">Hoş geldin, hafifletildi</span>', pain: '<span class="pchip">Ağrı sonrası: aynı hedef</span>',
       }[pr.trend] || '';
       const showTip = task.tip && (lvNow === 1 || (pr && (pr.trend === 'promo' || pr.trend === 'start')));
       let sub = '';
-      if (on && e.miss) sub = `<div class="task-sub"><span>Kısmen yapıldı: yarım XP, hedef artmaz.</span><button class="linkbtn" data-miss="${esc(task.id)}">Geri al</button></div>`;
+      const painBtn = `<button class="linkbtn" data-pain="${esc(task.id)}">Ağrı oldu</button>`;
+      if (on && e.pain) sub = `<div class="task-sub"><span>Ağrı kaydedildi: hedef artmaz. Keskin ağrı ya da 2–3 günde geçmeyen ağrıda doktora danış.</span><button class="linkbtn" data-pain="${esc(task.id)}">Geri al</button></div>`;
+      else if (on && e.miss) sub = `<div class="task-sub"><span>Kısmen yapıldı: yarım XP, hedef artmaz.</span><button class="linkbtn" data-miss="${esc(task.id)}">Geri al</button></div>`;
       else if (on && pr) {
         const nx = nextOf(pr);
-        const nTxt = !nx ? 'Zirvedesin, böyle devam.' : nx.same ? `Sonraki idman: <b>aynı hedef</b>. Bir kez daha başarınca artacak.` : nx.st > pr.st ? `Sonraki idman: <b>${esc(pr.ladder[nx.st][0])}</b>, ${esc(fmtN(pr.ladder[nx.st][2], nx.v))}` : `Sonraki idman: <b>${esc(fmtN(pr.ladder[pr.st][2], nx.v))}</b>`;
-        sub = `<div class="task-sub"><span>${nTxt}</span><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button></div>`;
-      } else if (on) sub = `<div class="task-sub"><span></span><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button></div>`;
+        const nTxt = !nx ? (pr.jumpNext ? 'Zirvedesin. Sonraki basamak zıplamalı; hazır olunca Rutin › Ayarlar’dan açabilirsin.' : 'Zirvedesin, böyle devam.') : nx.same ? `Sonraki idman: <b>aynı hedef</b>. Bir kez daha başarınca artacak.` : nx.st > pr.st ? `Sonraki idman: <b>${esc(pr.ladder[nx.st][0])}</b>, ${esc(fmtN(pr.ladder[nx.st][2], nx.v))}` : `Sonraki idman: <b>${esc(fmtN(pr.ladder[pr.st][2], nx.v))}</b>`;
+        sub = `<div class="task-sub"><span>${nTxt}</span><span class="sub-btns"><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button>${task.id !== 'isinma' ? painBtn : ''}</span></div>`;
+      } else if (on) sub = `<div class="task-sub"><span></span><span class="sub-btns"><button class="linkbtn" data-miss="${esc(task.id)}">Tamamını yapamadım</button>${painBtn}</span></div>`;
       return `<div class="task-wrap${e?.miss ? ' missed' : ''}"><button class="task" data-id="${esc(task.id)}" aria-pressed="${on}">
         <span class="check">${ICON.check}</span>
         <span class="t-main"><span class="t-name">${esc(task.name)}</span><span class="t-target"><span class="cat-dot cat-${esc(task.cat)}"></span>${esc(task.target || CATS[task.cat])}${chip}</span>${showTip ? `<span class="t-tip">${esc(task.tip)}</span>` : ''}</span>
@@ -1259,6 +1287,19 @@ function renderBody() {
     $('#goalBar').innerHTML = `<div class="xpbar"><div class="xpbar-top"><span>Hedefe ilerleme</span><span class="num">%${Math.round(p * 100)}</span></div>
       <div class="bar" role="progressbar" aria-label="Hedef kiloya ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}"><i style="width:${p * 100}%;background:var(--ok)"></i></div></div>`;
   } else $('#goalBar').innerHTML = '';
+  // Healthy pace: about 0.5–1% of body weight a week. Measured over the last ~5 weeks.
+  const lo = last.w * 0.005, hi = last.w * 0.01, recent = keys.filter(k => k >= addDays(TODAY, -35));
+  const span = recent.length > 1 ? Math.round((parseKey(recent.at(-1)) - parseKey(recent[0])) / 864e5) : 0;
+  let note = `Sağlıklı hız haftada yaklaşık ${fmtKg(lo)}–${fmtKg(hi)} kg (vücut ağırlığının %0,5–1’i).`;
+  if (span >= 14) {
+    const rate = (E[recent[0]].w - E[recent.at(-1)].w) / (span / 7);
+    if (rate > hi) note = `Son haftalarda haftada ortalama ${fmtKg(rate)} kg veriyorsun. Bu hızlı sayılır; kas kaybetmemek için biraz yavaşlamak, düzenli yemek ve yeterli protein almak iyi olur.`;
+    else if (rate >= lo * 0.6) {
+      note = `Haftada ortalama ${fmtKg(rate)} kg veriyorsun: sağlıklı aralıkta.`;
+      if (goal && last.w > goal) { const wk = Math.ceil((last.w - goal) / rate); const dt = parseKey(addDays(TODAY, wk * 7)); note += ` Bu hızla hedefe yaklaşık ${wk} hafta (${dt.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}).`; }
+    } else note = `Kilon son haftalarda sabit sayılır. Bu normal; idmanla kas da kazanıyorsun. ` + note;
+  }
+  $('#goalBar').insertAdjacentHTML('beforeend', `<p class="rate-note">${note}</p>`);
 
   const ck = chartRange === 'all' ? keys : keys.filter(k => k >= addDays(TODAY, chartRange === '1m' ? -30 : -90));
   $('#ranges').innerHTML = keys.length < 2 ? '' : [['1m', '1 ay'], ['3m', '3 ay'], ['all', 'Tümü']].map(([v, l]) => `<button type="button" class="rng" data-range="${v}" aria-pressed="${chartRange === v}">${l}</button>`).join('');
@@ -1335,6 +1376,7 @@ function renderRoutine() {
   $('#diffSel').value = String(diffLevel());
   $('#diffDesc').textContent = DIFFS[diffLevel() - 1].desc;
   $('#soundToggle').checked = !!state.settings.sound;
+  $('#jumpToggle').checked = !!state.settings.jumpOk;
   $('#resetBtn').textContent = armedReset ? 'Emin misin? Her şey silinecek' : 'Tüm ilerlemeyi sıfırla';
   $('#resetBtn').className = armedReset ? 'btn danger' : 'btn ghost';
   renderSync();
@@ -1460,6 +1502,13 @@ document.addEventListener('click', e => {
     armedDel = null; const before = stats(); delete state.body.entries[k]; afterChange(before); toast('Ölçüm silindi'); return;
   }
   const task = e.target.closest('.task'); if (task) { wasQualified = qualifies(TODAY); toggleTask(task.dataset.id, task); return; }
+  const pn = e.target.closest('[data-pain]');
+  if (pn) {
+    const rec = state.history[TODAY]?.done[pn.dataset.pain]; if (!rec) return;
+    const before = stats();
+    if (rec.pain) delete rec.pain; else { rec.pain = true; toast('Kaydettim. Bu hareketin hedefi artmayacak; ağrı geçene kadar zorlama.'); }
+    afterChange(before); return;
+  }
   const ms = e.target.closest('[data-miss]');
   if (ms) {
     const id = ms.dataset.miss, rec = state.history[TODAY]?.done[id], raw = state.tasks.find(t => t.id === id); if (!rec || !raw) return;
@@ -1518,6 +1567,8 @@ document.addEventListener('change', e => {
   }
   if (e.target.id === 'diffSel') { setDifficulty(Number(e.target.value)); return; }
   if (e.target.id === 'threshold') { const before = stats(); state.settings.threshold = Number(e.target.value); afterChange(before); return; }
+  if (e.target.id === 'jumpToggle') { const before = stats(); state.settings.jumpOk = e.target.checked; afterChange(before); toast(e.target.checked ? 'Zıplamalı basamaklar açıldı. Yumuşak in, diz ağrırsa geri kapat.' : 'Zıplamalı basamaklar kapandı; zıplamasız sürümlerle devam.'); return; }
+  if (e.target.id === 'onbOk') { state.settings.healthOk = e.target.checked; document.querySelectorAll('.diff-opt').forEach(b => { b.disabled = !e.target.checked; }); return; }
   if (e.target.id === 'soundToggle') { state.settings.sound = e.target.checked; save(); if (state.settings.sound) sfx.tick(.5); return; }
   if (e.target.id === 'heroName') { state.heroName = e.target.value.trim().slice(0, 24) || 'Kahraman'; e.target.value = state.heroName; save(); renderAll(); }
 });
