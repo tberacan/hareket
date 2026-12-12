@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-c8Y3gqD5MvTm6nB1LtNE9Uha79sVknk/Z0YHW5Rii8Y=' 'sha256-okyF6HPpiFF6SEpS4RrkKglDo3EgadQvGjYR1DCVtzo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hareket</title>
 <meta name="description" content="Günlük spor görevlerini tikle; seri, XP, rozetler ve seninle güçlenen bir kahraman.">
@@ -36,9 +37,12 @@
   --gold: #C9850F;
   --gold-soft: #F7E6C4;
   --ember: #E5533D;
-  --ok: #24935F;
+  --ok: #1C7A4E;
   --frost: #3B93B8;
   --frost-soft: #D6ECF5;
+  --gold-ink: #8A5A00; --ember-ink: #B8321F; --frost-ink: #1F6A8C;
+  --frost-btn: #26759A; --danger-btn: #C8402B; --on-btn: #FFFFFF;
+  --scrim: rgba(10, 14, 24, .6);
   --shadow: 0 1px 2px rgba(23,32,51,.06), 0 6px 18px rgba(23,32,51,.06);
   --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
   --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,6 +54,7 @@
   --accent: #7891FF; --accent-ink: #0E1320; --accent-soft: #26305A;
   --gold: #F2B648; --gold-soft: #3A2F17; --ember: #FF7158; --ok: #4CC48C;
   --frost: #6CC2E4; --frost-soft: #1C3644;
+  --gold-ink: #F2B648; --ember-ink: #FF8A75; --frost-ink: #6CC2E4; --frost-btn: #6CC2E4; --danger-btn: #FF7158; --on-btn: #0E1320;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
   color-scheme: dark;
 } }
@@ -59,6 +64,7 @@
   --accent: #7891FF; --accent-ink: #0E1320; --accent-soft: #26305A;
   --gold: #F2B648; --gold-soft: #3A2F17; --ember: #FF7158; --ok: #4CC48C;
   --frost: #6CC2E4; --frost-soft: #1C3644;
+  --gold-ink: #F2B648; --ember-ink: #FF8A75; --frost-ink: #6CC2E4; --frost-btn: #6CC2E4; --danger-btn: #FF7158; --on-btn: #0E1320;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
   color-scheme: dark;
 }
@@ -99,7 +105,7 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 8px; border-radius: 999px; background: var(--surface-2); font-weight: 700; font-size: 13.5px; }
 .chip svg { width: 16px; height: 16px; }
-.chip.streak { color: var(--ember); }
+.chip.streak { color: var(--ember-ink); }
 .chip.level { color: var(--accent); }
 .xpbar { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
 .xpbar-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -131,9 +137,9 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 .t-target { color: var(--muted); font-size: 13px; }
 .task-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
 .task-wrap .task { box-shadow: none; background: transparent; }
-.task-sub { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 14px 11px 56px; font-size: 12.5px; color: var(--muted); margin-top: -4px; }
+.task-sub { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 6px 2px 56px; font-size: 12.5px; color: var(--muted); margin-top: -4px; }
 .task-sub b { color: var(--ink); }
-.linkbtn { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 12.5px; padding: 4px 0; white-space: nowrap; flex: none; }
+.linkbtn { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; padding: 12px 8px; min-height: 44px; white-space: nowrap; flex: none; }
 .task-wrap.missed .check { background: var(--gold); border-color: var(--gold); }
 .pchip { margin-left: 7px; font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
 .pchip.up { background: var(--accent-soft); }
@@ -164,7 +170,7 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 .confirm { background: var(--gold-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .confirm ul { margin: 0; padding-left: 18px; }
 .safety { font-size: 12.5px; color: var(--muted); text-align: left; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
-.xp { font-weight: 800; font-size: 13px; color: var(--gold); background: var(--gold-soft); padding: 4px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.xp { font-weight: 800; font-size: 13px; color: var(--gold-ink); background: var(--gold-soft); padding: 4px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .cat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .cat-guc { background: var(--ember); } .cat-kardiyo { background: var(--accent); } .cat-esneklik { background: var(--ok); }
 .float-xp { position: absolute; right: 18px; top: 6px; font-weight: 800; color: var(--gold); pointer-events: none; animation: floatup .9s ease-out forwards; font-family: var(--f-display); }
@@ -173,9 +179,9 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 
 .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; background: var(--surface-2); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
-.btn.frost { background: var(--frost); color: #fff; }
+.btn.frost { background: var(--frost-btn); color: var(--on-btn); }
 .btn.ghost { background: transparent; border: 1.5px solid var(--line); }
-.btn.danger { background: var(--ember); color: #fff; }
+.btn.danger { background: var(--danger-btn); color: var(--on-btn); }
 .btn[disabled] { opacity: .5; cursor: default; }
 .freeze { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
 .freeze svg { width: 26px; height: 26px; color: var(--frost); flex: none; }
@@ -210,7 +216,7 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 .cal { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; }
 .cal-head h2 { font-size: 18px; text-transform: capitalize; }
-.icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--surface-2); display: grid; place-items: center; }
+.icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--surface-2); display: grid; place-items: center; }
 .icon-btn svg { width: 18px; height: 18px; }
 .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .wd { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; padding-bottom: 2px; }
@@ -219,7 +225,7 @@ h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; lette
 .day.partial { background: var(--accent-soft); color: var(--ink); }
 .day.hit { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); color: var(--ink); }
 .day.perfect { background: var(--accent); color: var(--accent-ink); }
-.day.frozen { background: var(--frost-soft); color: var(--frost); outline: 2px dashed var(--frost); outline-offset: -3px; }
+.day.frozen { background: var(--frost-soft); color: var(--frost-ink); outline: 2px dashed var(--frost); outline-offset: -3px; }
 .day.today { box-shadow: 0 0 0 2.5px var(--gold); }
 button.day { border: 0; font: inherit; font-weight: 700; font-size: 13px; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
 button.day[disabled] { cursor: default; }
@@ -236,7 +242,7 @@ button.day[disabled] { cursor: default; }
 .dd-list span span::before, .dd-w span::before { content: none; }
 .muted { color: var(--muted); font-weight: 500; }
 .ranges { display: flex; gap: 6px; }
-.rng { border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 12.5px; background: var(--surface-2); color: var(--muted); }
+.rng { border: 0; border-radius: 999px; padding: 10px 16px; min-height: 44px; font-weight: 700; font-size: 12.5px; background: var(--surface-2); color: var(--muted); }
 .rng[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .day.future { opacity: .45; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -265,15 +271,18 @@ button.day[disabled] { cursor: default; }
 .ytask svg { width: 18px; height: 18px; flex: none; opacity: .25; }
 .ytask[aria-pressed="true"] { border-color: var(--ok); }
 .ytask[aria-pressed="true"] svg { opacity: 1; color: var(--ok); }
+.check-row { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+.check-row .muted { color: var(--muted); font-size: 12.5px; }
 .rest-line { font-size: 13.5px; color: var(--muted); margin: 4px 2px 0; }
-.switch { position: relative; width: 46px; height: 28px; flex: none; }
-.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch { position: relative; width: 52px; height: 32px; flex: none; }
+.switch input { position: absolute; opacity: 0; inset: -6px -4px; margin: 0; cursor: pointer; z-index: 1; }
 .switch .tr { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: background .2s; }
-.switch .tr::after { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch .tr::after { content: ""; position: absolute; width: 26px; height: 26px; left: 3px; top: 3px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
 .switch input:checked + .tr { background: var(--accent); }
-.switch input:checked + .tr::after { transform: translateX(18px); }
+.switch input:checked + .tr::after { transform: translateX(20px); }
 .switch input:focus-visible + .tr { outline: 3px solid var(--accent); outline-offset: 2px; }
-.del { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; padding: 6px 8px; border-radius: 8px; }
+.del { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; padding: 10px 12px; min-height: 44px; border-radius: 8px; }
 .del.armed { background: var(--ember); color: #fff; }
 .card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .field { display: flex; flex-direction: column; gap: 5px; }
@@ -302,7 +311,7 @@ button.day[disabled] { cursor: default; }
 .toasts { position: fixed; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
 .toast { background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: var(--shadow); animation: toastin .35s cubic-bezier(.2,1.4,.4,1); max-width: 440px; text-align: center; }
 @keyframes toastin { from { opacity: 0; transform: translateY(14px) scale(.96); } }
-.modal { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--ink) 55%, transparent); display: grid; place-items: center; padding: 24px; overflow-y: auto; }
+.modal { position: fixed; inset: 0; z-index: 40; background: var(--scrim); display: grid; place-items: center; padding: 24px; overflow-y: auto; }
 .modal-card { background: var(--surface); border-radius: 22px; padding: 22px; width: min(360px, 100%); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; animation: pop .45s cubic-bezier(.2,1.5,.4,1); }
 .modal-card .stage-sm { background: var(--stage); border-radius: 16px; width: 160px; height: 172px; display: grid; place-items: center; }
 .modal-card .stage-sm svg { width: 100%; height: 100%; }
@@ -419,13 +428,14 @@ button.day[disabled] { cursor: default; }
       </div>
       <div class="field"><label for="newCat">Tür</label>
         <select id="newCat"><option value="guc">Güç</option><option value="kardiyo">Kardiyo</option><option value="esneklik">Esneklik</option></select></div>
+      <label class="check-row"><input type="checkbox" id="newGrow"> Hedef kendiliğinden artsın <span class="muted">(2 başarılı günde bir, ör. 5 tekrar → 6)</span></label>
       <button class="btn primary" type="submit">Rutine ekle</button>
     </form>
     <div class="card">
       <h3>Ayarlar</h3>
       <div class="setting">
-        <div><b>Zorluk seviyesi</b><span id="diffDesc"></span></div>
-        <select id="diffSel" aria-label="Zorluk seviyesi"><option value="1">Başlangıç</option><option value="2">Orta</option><option value="3">İleri</option></select>
+        <div><b>Başlangıç noktası</b><span id="diffDesc"></span></div>
+        <select id="diffSel" aria-label="Başlangıç noktası"><option value="1">Başlangıç</option><option value="2">Orta</option><option value="3">İleri</option></select>
       </div>
       <div class="setting">
         <div><b>Seri hedefi</b><span>Seri için günde görevlerin en az bu kadarı</span></div>
@@ -438,6 +448,10 @@ button.day[disabled] { cursor: default; }
       <div class="setting">
         <div><b>Ses ve titreşim</b><span>Tik, seviye ve rozet efektleri</span></div>
         <label class="switch"><input type="checkbox" id="soundToggle" aria-label="Ses ve titreşim"><span class="tr"></span></label>
+      </div>
+      <div class="setting">
+        <div><b>Günlük hatırlatıcı</b><span>Telefonunun takvimine her gün bu saatte çalan bir hatırlatma ekler.</span></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><input type="time" id="remTime" value="19:00" aria-label="Hatırlatma saati" style="min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);padding:0 8px"><button class="btn ghost" id="remBtn" type="button">Takvime ekle</button></div>
       </div>
       <div class="sync" id="syncNote"><i></i><span>Bu cihazda kaydediliyor</span></div>
     </div>
@@ -571,9 +585,11 @@ function progress() {
   for (const t of state.tasks) {
     let ladder, st, v, st0, every = 1;
     if (t.custom) {
-      const m = /^(\d+)\s*(.*)$/.exec(String(t.target || '').trim()); if (!m) continue;
-      const b = Number(m[1]); if (!b) continue;
-      ladder = [[t.name, b, '{n}' + (m[2] ? ' ' + m[2] : ''), b >= 1000 ? 250 : b >= 60 ? 5 : 1, b * 3, '']]; st = 0; v = b;
+      const tg = String(t.target || '').trim(), m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(tg); if (!m) continue;
+      const b = Number(m[1].replace(',', '.')); if (!b) continue;
+      if (!t.grow || !Number.isInteger(b)) ladder = [[t.name, b, tg, 0, b, '']]; // fixed target, shown as typed
+      else { ladder = [[t.name, b, '{n}' + (m[2] ? ' ' + m[2] : ''), b >= 1000 ? 250 : b >= 60 ? 5 : 1, b * 3, '']]; every = 2; }
+      st = 0; v = b;
     } else {
       const p = POOL.find(x => x.id === t.id); if (!p) continue;
       ladder = p.ladder; [st, v] = (since && state.levelBase[t.id]) || p.start[L - 1]; every = p.every;
@@ -795,7 +811,7 @@ function normalize(s) {
       if (!isObj(t) || typeof t.id !== 'string' || !ID_RE.test(t.id) || d.tasks.some(x => x.id === t.id)) continue;
       if (t.custom) {
         const name = str(t.name, 32).trim(); if (!name) continue;
-        d.tasks.push({ id: t.id, name, target: str(t.target, 24).trim(), cat: own(CATS, t.cat) ? t.cat : 'guc', xp: Math.round(num(t.xp, 0, 100, 15)), custom: true, active: !!t.active, days: daysOr(t.days, ALL_DAYS) });
+        d.tasks.push({ id: t.id, name, target: str(t.target, 24).trim(), cat: own(CATS, t.cat) ? t.cat : 'guc', xp: Math.round(num(t.xp, 0, 100, 15)), custom: true, active: !!t.active, days: daysOr(t.days, ALL_DAYS), grow: t.grow === undefined ? true : !!t.grow });
       } else {
         const p = POOL.find(x => x.id === t.id); if (p) d.tasks.push({ id: p.id, cat: p.cat, xp: p.xp, custom: false, active: !!t.active, days: daysOr(t.days, p.days) });
       }
@@ -1128,13 +1144,13 @@ function setDifficulty(n) {
   state.settings.level = n; state.settings.levelSince = TODAY; state.diffNudgeOff = ''; state.levelBase = base;
   $('#modalRoot').innerHTML = '';
   afterChange(before);
-  toast(first ? `Hazırız! ${DIFFS[n - 1].name} seviyesinde başlıyorsun.` : `Görevler ${DIFFS[n - 1].name} seviyesine göre güncellendi`);
+  toast(first ? `Hazırız! ${DIFFS[n - 1].name} programıyla başlıyorsun.` : `Görevler ${DIFFS[n - 1].name} programına göre güncellendi`);
 }
 function onboarding() {
   $('#modalRoot').innerHTML = `<div class="modal" id="onbModal" role="dialog" aria-modal="true" aria-labelledby="onbTitle"><div class="modal-card">
     <div class="stage-sm">${heroSVG(1, 'happy')}</div>
     <span class="eyebrow">Hoş geldin</span><h2 id="onbTitle" style="font-size:24px">Nereden başlıyoruz?</h2>
-    <p>Seviye sadece başlangıç noktan. Kuvvet hareketleri haftada 3 gün (Pzt, Çar, Cum), yürüyüş ve esneme her gün; aradaki günler kasların toparlanması için. Başarılı idmanlarla hedef yavaşça artar, tavana ulaşınca bir sonraki harekete geçersin (duvar şınavı → eğimli → diz üstü → şınav).</p>
+    <p>Bu sadece başlangıç noktan. Kuvvet hareketleri haftada 3 gün (Pzt, Çar, Cum), yürüyüş ve esneme her gün; aradaki günler kasların toparlanması için. Başarılı idmanlarla hedef yavaşça artar, tavana ulaşınca bir sonraki harekete geçersin (duvar şınavı → eğimli → diz üstü → şınav).</p>
     <div class="safety">Şunlardan biri sende varsa başlamadan önce doktoruna danış:<ul><li>kalp hastalığı, yüksek tansiyon ya da tansiyon/diyabet ilacı</li><li>hamilelik ya da yakın zamanda ameliyat</li><li>bayılma, baş dönmesi ya da dinlenirken göğüs ağrısı</li><li>eklem ya da bel sorunu</li></ul>Hareket sırasında ağrı, göğüste sıkışma ya da baş dönmesi olursa dur. Göğüs ağrısı birkaç dakikada geçmezse 112’yi ara.
       <label><input type="checkbox" id="onbOk" ${state.settings.healthOk ? 'checked' : ''}> Okudum; gerekiyorsa doktoruma danıştım.</label></div>
     <div class="diff-opts">${DIFFS.map(d => `<button class="diff-opt" data-diff="${d.n}" ${state.settings.healthOk ? '' : 'disabled'}><b>${d.name}</b><span>${d.desc}</span></button>`).join('')}</div>
@@ -1184,7 +1200,7 @@ function renderToday(st) {
   if (!banners && nudge === 'up') banners += `<div class="banner nudge-up"><p><b>Rutin sana kolay gelmeye başladı.</b> Son iki haftada neredeyse her gün hedefi tutturdun. ${DIFFS[lvNow].name} seviyesine geçmeye hazır olabilirsin.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-diff="${lvNow + 1}">${DIFFS[lvNow].name} seviyesine geç</button><button class="btn ghost" id="nudgeNo">Şimdilik kalsın</button></div></div>`;
   if (!banners && nudge === 'down') banners += `<div class="banner"><p><b>Son günler zor geçmiş gibi.</b> Bu çok normal. Bir seviye inmek seriyi yeniden başlatmanın en kolay yolu; hazır olunca geri çıkarsın.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn frost" data-diff="${lvNow - 1}">${DIFFS[lvNow - 2].name} seviyesine in</button><button class="btn ghost" id="nudgeNo">Böyle devam</button></div></div>`;
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn frost" data-diff="${lvNow - 1}">${DIFFS[lvNow - 2].name} programına geç</button><button class="btn ghost" id="nudgeNo">Böyle devam</button></div></div>`;
   const wk = weekStart(TODAY);
   // Backup reminder: data lives only in this browser outside Claude; ask every 14 days once there is something to lose.
   const sinceExport = state.lastExport ? Math.round((parseKey(TODAY) - parseKey(state.lastExport)) / 864e5) : 99;
@@ -1202,7 +1218,7 @@ function renderToday(st) {
   else {
     $('#tasks').innerHTML = list.map(task => {
       const e = h?.done[task.id], on = !!e, pr = task.pr;
-      const chip = !pr || task.id === 'isinma' ? '' : {
+      const chip = !pr || task.id === 'isinma' || (task.custom && pr.ladder[0][3] === 0) ? '' : {
         up: '<span class="pchip up">▲ arttı</span>', promo: '<span class="pchip promo">Yeni hareket</span>',
         retry: '<span class="pchip">Tekrar dene</span>', deload: '<span class="pchip">Hafifletildi</span>', max: '<span class="pchip promo">Zirve</span>',
         comeback: '<span class="pchip">Hoş geldin, hafifletildi</span>', pain: '<span class="pchip">Ağrı sonrası: aynı hedef</span>',
@@ -1267,7 +1283,7 @@ function renderCal(st) {
     if (k === selDay) cls += ' sel';
     const bw = state.body.entries[k];
     if (bw) { cls += ' has-w'; label += `, kilo ${fmtKg(bw.w)} kg`; }
-    g += `<button type="button" class="${cls}" data-day="${k}" ${k > TODAY ? 'disabled' : ''} aria-label="${d}, ${label}" aria-pressed="${k === selDay}"><span>${d}</span>${bw ? `<small>${fmtKg(bw.w)}</small>` : ''}</button>`;
+    g += `<button type="button" class="${cls}" data-day="${k}" ${k > TODAY ? 'disabled' : ''} aria-label="${d}, ${label}" aria-pressed="${k === selDay}"><span>${d}</span></button>`;
   }
   $('#calGrid').innerHTML = g;
   $('#legend').innerHTML = [
@@ -1614,7 +1630,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#calPrev')) { const [y, m] = calMonth.split('-').map(Number); const d = new Date(y, m - 2, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; renderCal(stats()); return; }
   if (e.target.closest('#calNext')) { const [y, m] = calMonth.split('-').map(Number); const d = new Date(y, m, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; renderCal(stats()); return; }
   if (e.target.closest('#resetBtn')) {
-    if (!armedReset) { armedReset = true; renderRoutine(); setTimeout(() => { armedReset = false; renderRoutine(); }, 4000); return; }
+    if (!armedReset) { const tok = armedReset = Date.now(); renderRoutine(); setTimeout(() => { if (armedReset === tok) { armedReset = false; renderRoutine(); } }, 4000); return; }
     armedReset = false; const keepSound = state.settings.sound;
     state = defaultState(); state.settings.sound = keepSound; save(); renderAll(); toast('Her şey sıfırlandı. Yeni bir başlangıç!'); showTab('today'); onboarding();
   }
@@ -1629,9 +1645,9 @@ document.addEventListener('change', e => {
     afterChange(before); return;
   }
   if (e.target.id === 'goalW') {
-    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    const raw = String(e.target.value).trim(), v = parseFloat(raw.replace(',', '.'));
     state.body.goal = v >= 30 && v <= 300 ? Math.round(v * 10) / 10 : null;
-    save(); renderAll(); if (state.body.goal) toast(`Hedef: ${fmtKg(state.body.goal)} kg`); return;
+    save(); renderAll(); if (state.body.goal) toast(`Hedef: ${fmtKg(state.body.goal)} kg`); else if (raw) toast('Hedef kiloyu 30 ile 300 arasında gir'); return;
   }
   if (e.target.id === 'diffSel') { setDifficulty(Number(e.target.value)); return; }
   if (e.target.id === 'threshold') { const before = stats(); state.settings.threshold = Number(e.target.value); afterChange(before); return; }
@@ -1644,6 +1660,23 @@ document.addEventListener('change', e => {
 let dlApi = null, pendingImport = null, undoText = null;
 try { undoText = localStorage.getItem(LS_KEY + '.preimport'); } catch (e) {}
 try { window.claude?.use?.('downloads').then(d => { dlApi = d; }).catch(() => {}); } catch (e) {}
+async function saveFile(filename, text, type) {
+  const blob = new Blob([text], { type });
+  if (dlApi) { await dlApi.save({ filename, data: blob }); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const CRLF = String.fromCharCode(13, 10); // calendar files want CRLF line endings
+function reminderICS(hhmm) {
+  const [h, m] = String(hhmm || '19:00').split(':').map(Number), d = parseKey(TODAY);
+  const dt = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(h || 0)}${pad(m || 0)}00`;
+  const now = new Date(), stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hareket//TR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'UID:hareket-gunluk-' + now.getTime() + '@hareket', 'DTSTAMP:' + stamp, 'DTSTART:' + dt, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
+    'SUMMARY:Hareket: bugünün görevleri', 'DESCRIPTION:Uygulamayı aç ve bugünün görevlerini tikle.',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Hareket zamanı', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join(CRLF) + CRLF;
+}
 function backupText() {
   return JSON.stringify({ app: 'hareket', v: 1, exportedAt: new Date().toISOString(), state }, null, 1);
 }
@@ -1689,6 +1722,11 @@ document.addEventListener('click', async e => {
       const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000); markExported(); toast('Yedek indirildi');
     } catch (err) { toast('İndirilemedi. "Metin olarak kopyala" ile yedek alabilirsin.'); }
+    return;
+  }
+  if (e.target.closest('#remBtn')) {
+    try { await saveFile('hareket-hatirlatici.ics', reminderICS($('#remTime').value), 'text/calendar'); toast('Dosya hazır. Açınca takvimine eklenir.'); }
+    catch (err) { if (!(err && err.code === 'declined')) toast('Hatırlatıcı dosyası oluşturulamadı'); }
     return;
   }
   if (e.target.closest('#copyBtn')) {
@@ -1740,7 +1778,8 @@ $('#addForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#newName').value.trim(); if (!name) return;
   const before = stats();
-  state.tasks.push({ id: 'c' + Date.now().toString(36), name: name.slice(0, 32), target: $('#newTarget').value.trim().slice(0, 24), cat: $('#newCat').value, xp: Number($('#newXp').value) || 15, custom: true, active: true, days: ALL_DAYS.slice() });
+  state.tasks.push({ id: 'c' + Date.now().toString(36), name: name.slice(0, 32), target: $('#newTarget').value.trim().slice(0, 24), cat: $('#newCat').value, xp: Number($('#newXp').value) || 15, custom: true, active: true, days: ALL_DAYS.slice(), grow: $('#newGrow').checked });
+  $('#newGrow').checked = false;
   $('#newName').value = ''; $('#newTarget').value = '';
   afterChange(before); toast(`"${name}" rutine eklendi`);
 });
@@ -1748,6 +1787,20 @@ function checkDay() { const k = keyOf(new Date()); if (k !== TODAY) { if (selDay
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
 setInterval(checkDay, 60000);
 
+let modalReturn = null;
+const focusables = root => [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, [href]')];
+new MutationObserver(() => {
+  const m = $('#modalRoot .modal');
+  if (m) { if (!m.contains(document.activeElement)) { if (!modalReturn) modalReturn = document.activeElement; (m.querySelector('#lvClose') || focusables(m)[0] || m).focus?.(); } }
+  else if (modalReturn) { const r = modalReturn; modalReturn = null; if (document.contains(r)) r.focus?.({ preventScroll: true }); }
+}).observe($('#modalRoot'), { childList: true, subtree: true });
+document.addEventListener('keydown', e => {
+  const m = $('#modalRoot .modal'); if (!m || e.key !== 'Tab') return;
+  const f = focusables(m); if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 /* Last resort if rendering fails: never a blank app. Offer the raw data and a way back. */
 function rescueScreen(err) {
   let raw = ''; try { raw = localStorage.getItem(LS_KEY) || ''; } catch (e) {}
